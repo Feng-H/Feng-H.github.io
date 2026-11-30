@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>挖掘机生产线 Demo · EAM-Agent</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 操作指南</div>
+  <div class="tabs">
+    <a href="index.html">入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+    <a href="advanced.html">更多操作</a>
+    <a href="checks.html">检查结果</a>
+    <a class="active" href="excavator.html">挖机 Demo</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="checks.html">← 检查结果</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Research / Production Data</div>
+  <h1>挖掘机生产线：调研 → 建模 → 落库</h1>
+  <p>这一页不是设计稿：我先调研主流挖机工厂和卡特彼勒的生产模式，再把工艺映射到 EMS 的组织、设备、点检、保养、备件、维修和知识库，最后把整套数据写进生产数据库并用真实账号验证。</p>
+  <div class="meta"><span>6 个车间</span><span>35 台设备</span><span>18 类设备模板</span><span>真实落库</span></div>
+</header>
+
+<section class="section wrap">
+  <h2>1. 一条挖机线怎么走</h2>
+  <p class="lead">主流挖掘机智能工厂（卡特彼勒、中联重科、三一、雷沃）普遍把制造拆成六个核心环节。中联重科公开资料明确称为"下料、焊接、机加、涂装、装配、调试"全流程智能制造，支持 70 余种型号混流。</p>
+  <table class="roles" style="margin-top:0">
+    <thead><tr><th>阶段</th><th>典型设备</th><th>质量门 / 控制点</th></tr></thead>
+    <tbody>
+      <tr><td>① 下料</td><td>激光切割机、等离子切割机、数控折弯机</td><td>钢板打码绑定批次；首件断面与尺寸检验</td></tr>
+      <tr><td>② 结构件焊接</td><td>焊接机器人、变位机、预热炉、超声探伤仪</td><td>X架/行走梁/动臂/斗杆/铲斗分装；焊后 UT 抽检</td></tr>
+      <tr><td>③ 机加工</td><td>龙门加工中心、数控镗铣床</td><td>销孔/轴承座尺寸与形位公差</td></tr>
+      <tr><td>④ 涂装</td><td>前处理线、喷涂机器人、烘干炉</td><td>膜厚、色差、附着力</td></tr>
+      <tr><td>⑤ 总装</td><td>总装输送线、AGV、自动拧紧系统</td><td>扭矩记录、缺件防错、3D 作业指导</td></tr>
+      <tr><td>⑥ 调试</td><td>整机性能测试台、液压测试台、淋雨房</td><td>连续多台合格才放行，数据归档</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="section wrap">
+  <h2>2. 借鉴卡特彼勒的什么</h2>
+  <div class="principles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem">
+    <div class="principle"><b>CPS（Caterpillar Production System）</b><span>统一订单到交付流程，Core / Governing / Enabling 三类流程，同时改善安全、质量、成本与交付速度。</span></div>
+    <div class="principle"><b>分装线策略</b><span>复杂总装拆成小分装线：先做子总成，再进主线，缩短节拍。</span></div>
+    <div class="principle"><b>质量内建</b><span>机器人焊接保证一致性，关键焊缝做超声检查；发动机需经约 80 工位、3 次质检、2 次主测试。</span></div>
+    <div class="principle"><b>追溯与数字化</b><span>钢板二维码绑定批次与工时，AGV/RGV 按节拍配送，装配工用平板看 3D 指导。</span></div>
+  </div>
+  <p class="caption">来源与链接见仓库文档 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/EXCAVATOR_DEMO.md" target="_blank" rel="noopener">docs/EXCAVATOR_DEMO.md</a>；Demo 的设备数量与工单为演示建模值，不是对任何真实产线的复刻。</p>
+</section>
+
+<section class="section wrap">
+  <h2>3. 落库内容（真实执行）</h2>
+  <table class="roles" style="margin-top:0">
+    <thead><tr><th>实体</th><th>数量</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>工厂 / 车间</td><td>1 / 6</td><td>FAC-EXC 挖掘机智能工厂，六个工艺车间</td></tr>
+      <tr><td>设备类型 / 设备</td><td>18 / 35</td><td>EXC- 前缀编码 + 二维码 + 采购价/残值/停机损失</td></tr>
+      <tr><td>点检与保养</td><td>18 模板 / 54 项；18 计划 / 54 项</td><td>每类设备一套，按工艺阶段分一级/二级</td></tr>
+      <tr><td>备件与安全库存</td><td>15</td><td>喷嘴、焊丝、减速机、滤芯、油漆、AGV 电池等，按工厂建库存</td></tr>
+      <tr><td>人员</td><td>8</td><td>主管、工程师、2 维修工、4 操作工，均绑定新工厂</td></tr>
+      <tr><td>任务与工单</td><td>6 点检 / 6 保养 / 3 维修</td><td>含待派单、维修中、已关闭三种状态与日志</td></tr>
+      <tr><td>知识与手册</td><td>3 文章 / 1 手册 3 分片</td><td>焊接气孔、激光挂渣、液压压力，参与 RAG 检索</td></tr>
+    </tbody>
+  </table>
+  <pre class="code"><span class="c"># 幂等种子脚本，重复执行会跳过</span>
+docker compose exec -T postgres psql -U ems -d ems_db \
+  &lt; db/seeds/excavator_demo.sql</pre>
+  <div class="hint">演示账号：<code>exc_supervisor / admin123</code>（只看挖掘机工厂）、<code>exc_eng_1</code>、<code>exc_maint_1/2</code>、<code>exc_op_1..4</code>。</div>
+</section>
+
+<section class="section wrap">
+  <h2>4. 落库后的真实界面</h2>
+  <p class="lead">用 <code>exc_supervisor</code> 登录后的屏幕截图：工厂级隔离生效，台账列出 35 台 EXC 设备。</p>
+  <div class="steps">
+    <div class="step">
+      <h3>设备台账</h3>
+      <figure><a href="images/55-exc-equipment.png" target="_blank"><img src="images/55-exc-equipment.png" alt="挖机设备台账" loading="lazy"></a>
+      <figcaption><b>图 1</b> EXC 设备按车间列示：AGV、折弯机、镗铣床、加工中心…</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>点检模板与备件</h3>
+      <figure><a href="images/56-exc-templates.png" target="_blank"><img src="images/56-exc-templates.png" alt="点检模板" loading="lazy"></a>
+      <figcaption><b>图 2</b> 18 类设备各自的点检模板。</figcaption></figure>
+      <figure><a href="images/57-exc-spareparts.png" target="_blank"><img src="images/57-exc-spareparts.png" alt="备件目录" loading="lazy"></a>
+      <figcaption><b>图 3</b> 生产线备件与安全库存。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>知识与驾驶舱</h3>
+      <figure><a href="images/58-exc-knowledge.png" target="_blank"><img src="images/58-exc-knowledge.png" alt="知识库" loading="lazy"></a>
+      <figcaption><b>图 4</b> 工艺质量知识文章。</figcaption></figure>
+      <figure><a href="images/59-exc-analytics.png" target="_blank"><img src="images/59-exc-analytics.png" alt="驾驶舱" loading="lazy"></a>
+      <figcaption><b>图 5</b> 管理驾驶舱按本厂口径展示。</figcaption></figure>
+      <div class="hint warn"><b>一个已知口径差异：</b>首页"设备总数"卡片走 <code>/equipment/statistics</code>，目前仍是全局统计（截图里显示 135），而台账列表和驾驶舱是本厂口径（35）。该问题已记入项目 KNOWN_ISSUES #5，未在本轮改动。</div>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="checks.html">← 检查结果</a>
+    <a href="index.html">入门</a>
+    <a href="../">项目主页</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EAM-Agent 图文操作指南 · 截图来自真实操作</span><span><a href="../">项目主页</a> · <a href="https://github.com/Feng-H/EAM-Agent" target="_blank">源码</a></span></div></footer>
+</body>
+</html>
