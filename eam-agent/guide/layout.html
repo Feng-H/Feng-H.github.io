@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产线布局看板 · EAM-Agent 图文操作指南</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 操作指南</div>
+  <div class="tabs">
+    <a href="index.html">入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+    <a href="advanced.html">更多操作</a>
+    <a href="checks.html">检查结果</a>
+    <a href="excavator.html">挖机 Demo</a>
+    <a class="active" href="layout.html">产线布局</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="excavator.html">← 挖机 Demo</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Hands-on Guide / Floor Plan</div>
+  <h1>产线布局看板：设备摆在哪、状态怎么样</h1>
+  <p>左侧菜单 <code>基础功能 → 产线布局</code>（<code>/layout</code>）。这是设备视角的摆放图：车间形成工艺流，卡片是设备，颜色是实时状态。下面截图来自合并后的演示站。</p>
+  <div class="meta"><span>6 个车间</span><span>35 台设备</span><span>状态着色</span><span>拖拽可保存</span></div>
+</header>
+
+<section class="section wrap">
+  <h2>1. 先看整体</h2>
+  <p class="lead">顶部选择工厂；六个车间按工艺顺序横排，点任一车间切换画布。统计卡显示设备总数与各状态数量。卡片左边框和圆点代表状态：绿=运行、橙=维修中、灰=停机/封存、红=报废。</p>
+  <figure><a href="images/60-layout-first-workshop.png" target="_blank"><img src="images/60-layout-first-workshop.png" alt="下料中心布局" loading="lazy"></a>
+  <figcaption><b>图 1</b> 板材下料中心：5 台设备，均按二维码编号网格摆放。</figcaption></figure>
+  <figure><a href="images/61-layout-welding.png" target="_blank"><img src="images/61-layout-welding.png" alt="焊接车间布局" loading="lazy"></a>
+  <figcaption><b>图 2</b> 结构件焊接车间：11 台设备，含机器人、变位机、预热炉、探伤仪。</figcaption></figure>
+</section>
+
+<section class="section wrap">
+  <h2>2. 不同状态在图上</h2>
+  <p class="lead">demo 数据里刻意放了几种非运行设备：<code>EXC-RW-03</code> 动臂工位机器人为维修中（橙），<code>EXC-LC-01</code> 激光切割机为停机（灰），<code>EXC-AG-04</code> AGV 为已报废（红）。主管账号只能看本厂，且没有编辑按钮。</p>
+  <figure><a href="images/62-layout-admin-statuses.png" target="_blank"><img src="images/62-layout-admin-statuses.png" alt="管理员视图状态" loading="lazy"></a>
+  <figcaption><b>图 3</b> 管理员视图：编辑布局按钮可见。</figcaption></figure>
+</section>
+
+<section class="section wrap">
+  <h2>3. 拖动设备调整摆放位置</h2>
+  <p class="lead">admin / engineer 点"编辑布局"，直接拖动卡片，松手即保存到 <code>position_x / position_y</code>。实测把 <code>EXC-BD-01</code> 从 <code>(60, 60)</code> 拖到 <code>(120, 100)</code>，重新读 API 确认已持久化。</p>
+  <figure><a href="images/63-layout-after-drag.png" target="_blank"><img src="images/63-layout-after-drag.png" alt="拖拽后布局" loading="lazy"></a>
+  <figcaption><b>图 4</b> 拖动后的位置。</figcaption></figure>
+  <pre class="code"><span class="c"># 浏览器内读取保存结果</span>
+GET /api/v1/equipment?factory_id=3&amp;page_size=500
+→ {"code":"EXC-BD-01","position_x":120,"position_y":100}</pre>
+  <div class="hint">这是设备摆放位置的可视化与编辑，不是 MES 的工位/生产订单执行；边界见 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/adr/0001-eam-scope-not-mes.md" target="_blank" rel="noopener">ADR 0001</a>。</div>
+
+  <div class="links">
+    <a href="excavator.html">← 挖机 Demo</a>
+    <a href="checks.html">检查结果</a>
+    <a href="../">项目主页</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EAM-Agent 图文操作指南 · 截图来自真实操作</span><span><a href="../">项目主页</a> · <a href="https://github.com/Feng-H/EAM-Agent" target="_blank">源码</a></span></div></footer>
+</body>
+</html>
