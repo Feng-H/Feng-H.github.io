@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>维修七态闭环 · EAM-Agent 图文操作指南</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 操作指南</div>
+  <div class="tabs">
+    <a href="index.html">入门</a>
+    <a class="active" href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="index.html">← 入门</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Hands-on Guide / 02</div>
+  <h1>维修七态闭环：一张工单走到底</h1>
+  <p>我在演示站上从"报修申请"开始，实际创建了一张工单（#142），完成派单、开始维修、提交结果、报修人确认、审核关单，并把它转成了知识库文章。下面每一步都是当时的真实截图。</p>
+  <div class="meta"><span>工单 #142</span><span>数控机床-006</span><span>7 张关键截图</span><span>含失败案例</span></div>
+</header>
+
+<section class="section wrap">
+  <h2>状态机先记住</h2>
+  <div class="statebar">
+    <span>1 待派单</span><i>→</i><span>2 已派单</span><i>→</i><span>3 维修中</span><i>→</i><span>4 待测试</span><i>→</i><span>5 待审核</span><i>→</i><span>6 已审核</span><i>→</i><span>7 已关闭</span>
+  </div>
+  <p class="lead">状态只能往前走；"待测试"可以驳回退回"维修中"，"待审核"审核不通过也退回"维修中"。后端由 <code>internal/repairflow</code> 统一把关，任何接口都不能跳步——我在实操里真的踩到了这个限制，见下文。</p>
+</section>
+
+<section class="section wrap">
+  <h2>1. 报修：创建工单</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>打开维修工单页</h3>
+      <p>左侧菜单"设备维护 → 维修管理"。列表上方是筛选与统计，右上角是"报修申请"按钮。</p>
+      <figure><a href="images/17-repair-orders.png" target="_blank"><img src="images/17-repair-orders.png" alt="维修工单列表" loading="lazy"></a>
+      <figcaption><b>图 1</b> 维修工单列表与统计卡片。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>填写报修申请</h3>
+      <p>点"报修申请"，在设备框搜索"数控机床"并选中，填写故障描述、故障代码，选优先级"高"，然后点"确定"。</p>
+      <figure><a href="images/18-repair-create.png" target="_blank"><img src="images/18-repair-create.png" alt="报修申请对话框" loading="lazy"></a>
+      <figcaption><b>图 2</b> 报修申请：设备、故障描述、优先级。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>提交后变为"待派单"</h3>
+      <p>工单出现在列表顶部，状态标签为"待派单"，设备状态同步变成维修中。</p>
+      <figure><a href="images/19-repair-created.png" target="_blank"><img src="images/19-repair-created.png" alt="新建工单待派单" loading="lazy"></a>
+      <figcaption><b>图 3</b> 新建工单 #142，状态"待派单"。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>2. 派单与维修执行</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>派单给维修工</h3>
+      <p>在工单行点"派单"（仅 admin / supervisor / engineer 可见），从下拉里选择维修工。注意：系统<strong>不会自动派单</strong>，设备档案里的责任维修工只是推荐人选。</p>
+      <figure><a href="images/20-repair-assign.png" target="_blank"><img src="images/20-repair-assign.png" alt="派单对话框" loading="lazy"></a>
+      <figcaption><b>图 4</b> 派单对话框：选择维修工。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>状态变为"已派单"</h3>
+      <p>派单成功后该行出现"执行"按钮，状态为"已派单"。</p>
+      <figure><a href="images/21-repair-assigned.png" target="_blank"><img src="images/21-repair-assigned.png" alt="已派单" loading="lazy"></a>
+      <figcaption><b>图 5</b> 派单完成，等待维修工接单。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>开始维修并填写结果</h3>
+      <p>点"执行"打开维修对话框，先点"开始维修"（会记录定位），再填解决方案、实际工时、备件与费用，最后选"后续状态"。这里我选了"待测试（维修完成，需验证）"。</p>
+      <figure><a href="images/22-repair-execute.png" target="_blank"><img src="images/22-repair-execute.png" alt="维修执行对话框" loading="lazy"></a>
+      <figcaption><b>图 6</b> 维修执行：解决方案、工时、费用与后续状态。</figcaption></figure>
+      <figure><a href="images/23-repair-confirmed.png" target="_blank"><img src="images/23-repair-confirmed.png" alt="提交维修结果" loading="lazy"></a>
+      <figcaption><b>图 7</b> 提交后的提示"维修记录已更新"，工单进入"待测试"。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>3. 报修人确认（踩坑记录）</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>手机端确认入口存在缺陷</h3>
+      <p>按设计，"待测试"应由报修人在 H5 的维修执行页点"确认修好"。我从任务页带着 <code>?orderId=142</code> 打开该页面，结果页面跳回工作台并提示"服务器错误，请稍后重试"。</p>
+      <figure><a href="images/23b-h5-confirm.png" target="_blank"><img src="images/23b-h5-confirm.png" alt="H5 维修执行报错" loading="lazy"></a>
+      <figcaption><b>图 8</b> H5 维修执行页未能加载工单：组件读取 <code>route.params.orderId</code>，而路由传的是 query。</figcaption></figure>
+      <div class="hint warn"><b>根因：</b><code>frontend/src/views/repair/ExecuteView.vue</code> 使用 <code>route.params.orderId</code>，而 <code>TasksView</code> 跳转时传的是 <code>?orderId=</code>。这是真实存在的前端缺陷，已记入项目 KNOWN_ISSUES。</div>
+    </div>
+    <div class="step">
+      <h3>改用应用自身的请求完成确认</h3>
+      <p>为了把闭环走完，我在已登录的页面上下文里调用应用自己的确认接口（与按钮调用的接口相同），返回 <code>200 {"message":"Repair confirmed"}</code>。工单进入"待审核"。</p>
+      <figure><a href="images/23d-repair-confirmed.png" target="_blank"><img src="images/23d-repair-confirmed.png" alt="待审核工单" loading="lazy"></a>
+      <figcaption><b>图 9</b> 工单 #142 状态变为"待审核"，可以进入审核环节。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>4. 审核关单</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>为什么不能直接从"待测试"审核？</h3>
+      <p>列表对"待测试"也显示了"审核"按钮，但后端状态机会拒绝。我实际点过一次，页面弹出"非法状态流转：testing → audited"，请求返回 500。这正是状态机在起作用。</p>
+      <figure><a href="images/25c-illegal-transition.png" target="_blank"><img src="images/25c-illegal-transition.png" alt="非法状态流转错误" loading="lazy"></a>
+      <figcaption><b>图 10</b> 跳过报修人确认直接审核被拒绝：非法状态流转 testing → audited。</figcaption></figure>
+      <div class="hint">必须先确认（待测试 → 待审核），才能审核。界面把审核按钮显示得过早，属于 UI 与状态机不一致的问题。</div>
+    </div>
+    <div class="step">
+      <h3>填写审核意见</h3>
+      <p>在"待审核"行点"审核"，填写意见、核对工时与各项费用，选择"通过"，点"确定"。</p>
+      <figure><a href="images/24-repair-audit.png" target="_blank"><img src="images/24-repair-audit.png" alt="维修审核对话框" loading="lazy"></a>
+      <figcaption><b>图 11</b> 维修审核：审核结果、意见与费用调整。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>关单，设备恢复运行</h3>
+      <p>提交后列表刷新，工单状态为"已关闭"，顶部提示"审核完成"。审核通过这一步同时把设备状态从"维修中"改回"运行中"。</p>
+      <figure><a href="images/25-repair-closed.png" target="_blank"><img src="images/25-repair-closed.png" alt="工单已关闭" loading="lazy"></a>
+      <figcaption><b>图 12</b> 工单 #142 已关闭。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>查看处理记录</h3>
+      <p>点"详情"可以看到工单档案、解决方案、费用统计，以及完整的时间线日志——每一步状态流转都会留下记录。</p>
+      <figure><a href="images/25b-repair-detail.png" target="_blank"><img src="images/25b-repair-detail.png" alt="工单详情与处理记录" loading="lazy"></a>
+      <figcaption><b>图 13</b> 工单详情：故障、方案、费用与处理记录。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>5. 转知识库</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>一键沉淀维修经验</h3>
+      <p>已关闭工单的行上出现"转知识库"。点开后系统自动带出标题和故障现象，补齐原因分析与标签后提交。</p>
+      <figure><a href="images/26-repair-to-knowledge.png" target="_blank"><img src="images/26-repair-to-knowledge.png" alt="转知识库对话框" loading="lazy"></a>
+      <figcaption><b>图 14</b> 转入知识库对话框，字段已由工单自动填充。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>在知识库中验证</h3>
+      <p>提交后打开"知识库"菜单，新增文章出现在列表里，可被检索，也会参与 AI 助手的混合 RAG 召回。</p>
+      <figure><a href="images/27-knowledge-after-convert.png" target="_blank"><img src="images/27-knowledge-after-convert.png" alt="知识库列表" loading="lazy"></a>
+      <figcaption><b>图 15</b> 知识库列表：从工单转入的文章。</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="index.html">← 入门</a>
+    <a href="modules.html">其他模块操作 →</a>
+    <a href="h5.html">手机端操作 →</a>
+    <a href="../">项目主页</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EAM-Agent 图文操作指南 · 截图来自真实操作</span><span><a href="../">项目主页</a> · <a href="https://github.com/Feng-H/EAM-Agent" target="_blank">源码</a></span></div></footer>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图文操作指南 · EAM-Agent</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 操作指南</div>
+  <div class="tabs">
+    <a class="active" href="index.html">入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="../index.html#operations">← 返回项目主页</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Hands-on Guide / 01</div>
+  <h1>从登录到看懂首页：先跑起来</h1>
+  <p>这一页的截图全部来自我本人在演示站上的真实操作，不是设计稿。顺序是：登录 → 首页 → 设备台账 → 设备详情 → 组织架构。后面的章节再进入具体业务。</p>
+  <div class="meta"><span>真实浏览器操作</span><span>2026-11-30 截图</span><span>演示环境</span><span>约 5 分钟</span></div>
+</header>
+
+<section class="section wrap">
+  <h2>0. 环境与账号</h2>
+  <p class="lead">指南用的是已部署的演示站。你自己本地部署时，把地址换成 <code>http://localhost:3000</code> 即可，界面完全一致。</p>
+  <div class="callout"><b>演示站：</b><a href="https://3000-agrcwzhny5gxvgcac5zsvbvy6u.instabox.tech" target="_blank" rel="noopener">https://3000-agrcwzhny5gxvgcac5zsvbvy6u.instabox.tech</a><br>
+  <b>公开账号：</b><code>demo_supervisor / admin123</code>（主管，只看演示工厂）。截图为了覆盖组织管理、模板配置等管理员功能，使用的是 <code>admin / admin123</code>。<br>
+  <b>注意：</b>免费沙箱闲置 30 分钟会自动挂起，唤醒命令 <code>instabox wake eam-demo</code>。</div>
+
+  <h3>本地部署最短路径</h3>
+  <pre class="code"><span class="c"># 克隆 + 生成密钥</span>
+git clone https://github.com/Feng-H/EAM-Agent.git && cd EAM-Agent
+cp .env.example .env
+sed -i <span class="k">"s/^EMS_DATABASE_PASSWORD=.*/EMS_DATABASE_PASSWORD=$(openssl rand -hex 16)/"</span> .env
+echo <span class="k">"EMS_JWT_SECRET=$(openssl rand -hex 32)"</span> &gt;&gt; .env
+
+<span class="c"># 启动并验证</span>
+docker compose up -d --build
+curl http://localhost:3000/health</pre>
+</section>
+
+<section class="section wrap">
+  <h2>1. 登录</h2>
+  <p class="lead">打开站点后进入登录页。页面左侧是系统定位，右侧是登录表单；为了演示方便，页面直接放了"一键填入"按钮。</p>
+  <div class="steps">
+    <div class="step">
+      <h3>打开登录页</h3>
+      <p>访问站点根地址，未登录时会自动跳转到 <code>/login</code>。</p>
+      <figure><a href="images/01-login.png" target="_blank"><img src="images/01-login.png" alt="登录页" loading="lazy"></a>
+      <figcaption><b>图 1</b> 登录页：账号 / 工号 + 系统密码，下方是快捷体验凭据。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>填入凭据并提交</h3>
+      <p>点"一键填入"会自动写入 <code>admin / admin123</code>，然后点"登录系统"。也可以手动输入；新申请账号审批通过后首次登录会被要求改密。</p>
+      <figure><a href="images/02-login-filled.png" target="_blank"><img src="images/02-login-filled.png" alt="填入账号密码" loading="lazy"></a>
+      <figcaption><b>图 2</b> 一键填入后的表单，密码框已填充。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>进入首页</h3>
+      <p>登录成功进入 <code>/dashboard</code>。左侧是导航，顶部是当前用户与快捷操作；首页显示设备总量、运行中、待办与异常趋势。</p>
+      <figure><a href="images/03-dashboard.png" target="_blank"><img src="images/03-dashboard.png" alt="首页看板" loading="lazy"></a>
+      <figcaption><b>图 3</b> 登录后的首页：设备统计与业务概览。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>2. 设备台账</h2>
+  <p class="lead">设备是几乎所有业务的锚点：点检、报修、保养、分析都围绕它展开。管理员在这里录入设备、绑定车间与责任维修工、生成二维码。</p>
+  <div class="steps">
+    <div class="step">
+      <h3>查看设备列表</h3>
+      <p>菜单"基础功能 → 设备台账"。可按编码、名称、类型、车间、状态筛选；列表右上角的"新增设备"用于录入新设备。</p>
+      <figure><a href="images/04-equipment.png" target="_blank"><img src="images/04-equipment.png" alt="设备台账列表" loading="lazy"></a>
+      <figcaption><b>图 4</b> 设备台账：100 台演示设备，支持状态与类型筛选。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>打开设备详情</h3>
+      <p>点任一设备进入详情。这里集中展示档案、财务字段、责任维修工、二维码和关联的业务记录；智能助手的 RUL / TCO 分析也从这个入口进入。</p>
+      <figure><a href="images/05-equipment-detail.png" target="_blank"><img src="images/05-equipment-detail.png" alt="设备详情" loading="lazy"></a>
+      <figcaption><b>图 5</b> 设备详情页：基础信息与关联数据。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>3. 组织架构</h2>
+  <p class="lead">组织是三级结构：基地 → 工厂 → 车间 → 设备。数据隔离以工厂为单位，所以建数据的顺序不能颠倒。</p>
+  <div class="steps">
+    <div class="step">
+      <h3>组织管理与人员管理</h3>
+      <p>"组织架构"菜单下有两个入口：组织管理（基地/工厂/车间）和人员管理（账号、角色、审批、工厂绑定）。操作按钮只在 admin / engineer 角色下可见。</p>
+      <figure><a href="images/06-organization.png" target="_blank"><img src="images/06-organization.png" alt="组织架构" loading="lazy"></a>
+      <figcaption><b>图 6</b> 组织架构页面，演示环境预置了集团总部基地与苏州智能工厂。</figcaption></figure>
+      <div class="hint">人员管理里"待审批"是自助申请账号的入口；审批通过后账号才能登录。跨厂查看的用户（主管/工程师）需要在"分配工厂"里勾选多个工厂。</div>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="repair.html">下一步：维修七态实操 →</a>
+    <a href="modules.html">点检 / 保养 / 备件 / 驾驶舱 →</a>
+    <a href="h5.html">手机端操作 →</a>
+    <a href="../">← 项目主页</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EAM-Agent 图文操作指南 · 截图来自真实操作</span><span><a href="../">项目主页</a> · <a href="https://github.com/Feng-H/EAM-Agent" target="_blank">源码</a></span></div></footer>
+</body>
+</html>

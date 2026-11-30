@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>其他模块实操 · EAM-Agent 图文操作指南</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 操作指南</div>
+  <div class="tabs">
+    <a href="index.html">入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a class="active" href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="repair.html">← 维修闭环</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Hands-on Guide / 03</div>
+  <h1>点检、保养、备件、驾驶舱与 Agent</h1>
+  <p>这一页把除维修主流程之外的模块按实际操作顺序串起来：先配置模板和计划，再看任务怎么产生、库存怎么变动，最后看分析结果和 AI 助手。所有截图都是真实浏览器里点出来的。</p>
+  <div class="meta"><span>PC 端</span><span>8 个模块</span><span>真实操作截图</span></div>
+</header>
+
+<section class="section wrap">
+  <h2>1. 点检：模板 → 任务 → 执行</h2>
+  <p class="lead">点检由"模板"驱动：设备类型绑定模板，模板里是检查项；任务按周期生成，现场扫码执行。出现 NG 会自动建维修工单。</p>
+  <div class="steps">
+    <div class="step">
+      <h3>先看模板配置</h3>
+      <p>"设备维护 → 点检管理 → 模板配置"。演示环境为每种设备类型预置了日常点检模板，每个模板含外观、运行状态、关键参数三个检查项，带判定标准与顺序。</p>
+      <figure><a href="images/07-inspection-templates.png" target="_blank"><img src="images/07-inspection-templates.png" alt="点检模板" loading="lazy"></a>
+      <figcaption><b>图 1</b> 点检模板列表：模板与设备类型一一对应。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>再看任务列表</h3>
+      <p>"点检任务"页面可按状态、执行人、日期筛选，顶部是待执行 / 完成率统计。任务来源有两种：周期自动生成，或点检 NG 触发的补检。</p>
+      <figure><a href="images/08-inspection-tasks.png" target="_blank"><img src="images/08-inspection-tasks.png" alt="点检任务" loading="lazy"></a>
+      <figcaption><b>图 2</b> 点检任务列表与统计。</figcaption></figure>
+      <div class="hint">现场执行的扫码与 GPS 流程在<a href="h5.html">手机端页面</a>演示。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>2. 保养：计划 → 生成任务 → 执行</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>保养计划</h3>
+      <p>"保养管理 → 保养计划"。计划绑定设备类型，定义周期（天）、等级（一级操作工 / 二级维修工）与标准工时，下面挂保养项目清单。</p>
+      <figure><a href="images/09-maintenance-plans.png" target="_blank"><img src="images/09-maintenance-plans.png" alt="保养计划" loading="lazy"></a>
+      <figcaption><b>图 3</b> 保养计划列表，右上角可"新增计划"和"生成任务"。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>任务与生成</h3>
+      <p>点"生成任务"按周期为每个设备生成待执行任务；执行时逐项判定，出现 NG 同样会自动开维修工单。</p>
+      <figure><a href="images/10-maintenance-tasks.png" target="_blank"><img src="images/10-maintenance-tasks.png" alt="保养任务" loading="lazy"></a>
+      <figcaption><b>图 4</b> 保养任务列表及执行入口。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>3. 备件：库存、出入库与消耗</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>备件目录与库存</h3>
+      <p>"备件管理"同时展示目录与按工厂的库存数量。安全库存是预警线，低于阈值会出现低库存标识，并可被 Agent Webhook 订阅。</p>
+      <figure><a href="images/11-spareparts.png" target="_blank"><img src="images/11-spareparts.png" alt="备件管理" loading="lazy"></a>
+      <figcaption><b>图 5</b> 备件目录：编码、规格、安全库存。</figcaption></figure>
+      <div class="hint">维修执行页里选的备件消耗，会同时扣库存、写流水并计入工单的备件费用，三处数据始终一致。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>4. 统计分析：管理驾驶舱</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>看懂四个卡片</h3>
+      <p>"统计分析"页顶部依次是设备总数（运行/停机）、MTTR、设备可用率、维修完成率；中间是待办卡片；下方是近 30 天点检/保养/维修趋势和按设备类型的故障分布。</p>
+      <figure><a href="images/12-analytics.png" target="_blank"><img src="images/12-analytics.png" alt="管理驾驶舱" loading="lazy"></a>
+      <figcaption><b>图 6</b> 管理驾驶舱：关键指标、任务趋势与故障分析。</figcaption></figure>
+      <div class="hint">右上角"全部工厂"选择器只在多工厂用户下出现；单工厂用户自动锁定本厂。所有数字都按当前用户可见工厂过滤。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>5. 知识库与 PDF 手册</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>知识文章与手册上传</h3>
+      <p>"知识库"页可以新增文章、按关键字搜索，也可以上传 PDF 技术手册。上传后后端异步提取文本并分片，参与混合检索（专家知识权重 1.0，手册分片 0.8）。</p>
+      <figure><a href="images/13-knowledge.png" target="_blank"><img src="images/13-knowledge.png" alt="知识库" loading="lazy"></a>
+      <figcaption><b>图 7</b> 知识库列表与"PDF 上传"入口。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>6. 智能运维助手</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>专家对话与右侧健康面板</h3>
+      <p>"管理助手"页分三栏：左侧是专家对话 / 专项审计 / 知识审核，中间是会话区，右侧是选中设备的实时健康评分、RUL、TCO 与风险征兆。点中间的建议标签即可发起一次分析。</p>
+      <figure><a href="images/14-agent-assistant.png" target="_blank"><img src="images/14-agent-assistant.png" alt="智能运维助手" loading="lazy"></a>
+      <figcaption><b>图 8</b> 管理助手：会话区与设备健康面板。</figcaption></figure>
+      <div class="hint">演示环境未配置 LLM API Key，助手以规则 / 预览模式运行，所以不会给出生成式长回答。生产环境配置 <code>EMS_LLM_API_KEY</code> 后即可完整对话。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>7. Agent 集成与飞书配置</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>API Key、工具发现与 Webhook</h3>
+      <p>"Agent 集成"页管理 API Key（名称、Scope、有效期、频控），也能看到工具发现清单与主动推送订阅配置。密钥明文只在创建时显示一次，数据库只存 SHA-256 哈希。</p>
+      <figure><a href="images/15-agent-integration.png" target="_blank"><img src="images/15-agent-integration.png" alt="Agent 集成" loading="lazy"></a>
+      <figcaption><b>图 9</b> Agent 集成页：密钥、工具与推送配置。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>飞书机器人</h3>
+      <p>"飞书机器人配置"页填 App ID、App Secret、Verification Token 后保存，页面会给出专属 Webhook URL。<strong>顺序不能反</strong>：必须先在 EMS 保存，再去飞书开放平台填回调地址，否则校验挑战会失败。</p>
+      <figure><a href="images/16-lark-config.png" target="_blank"><img src="images/16-lark-config.png" alt="飞书机器人配置" loading="lazy"></a>
+      <figcaption><b>图 10</b> 飞书机器人配置页与回调地址。</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="repair.html">← 维修闭环</a>
+    <a href="h5.html">手机端操作 →</a>
+    <a href="index.html">入门</a>
+    <a href="../">项目主页</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EAM-Agent 图文操作指南 · 截图来自真实操作</span><span><a href="../">项目主页</a> · <a href="https://github.com/Feng-H/EAM-Agent" target="_blank">源码</a></span></div></footer>
+</body>
+</html>

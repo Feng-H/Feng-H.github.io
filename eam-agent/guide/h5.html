@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手机端操作 · EAM-Agent 图文操作指南</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 操作指南</div>
+  <div class="tabs">
+    <a href="index.html">入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a class="active" href="h5.html">手机端</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="modules.html">← 其他模块</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Hands-on Guide / 04</div>
+  <h1>手机端：现场扫码、报修与待办</h1>
+  <p>PC 端和 H5 是两套独立界面：管理在电脑上做，现场作业在手机上做。用手机浏览器打开站点会自动跳到 <code>/h5</code>；下面截图是在 390×844 视口里实际操作得到的。</p>
+  <div class="meta"><span>H5 / Vant</span><span>390×844</span><span>真实操作</span></div>
+</header>
+
+<section class="section wrap">
+  <h2>1. H5 工作台</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>打开首页</h3>
+      <p>访问 <code>/h5</code>。顶部是待点检 / 待保养 / 待维修三个数字卡片；"核心作业"四个入口分别是设备点检、故障报修、保养任务、维修执行；下面是知识库、统计分析、我的设备、备件库存等辅助查询。</p>
+      <figure><a href="images/28-h5-home.png" target="_blank"><img src="images/28-h5-home.png" alt="H5 工作台" loading="lazy"></a>
+      <figcaption><b>图 1</b> H5 工作台首页。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>我的待办</h3>
+      <p>底部导航"我的任务"，页面按点检 / 保养 / 维修三个页签分类。演示账号 admin 没有分配给自己的现场任务，所以显示空状态；换成 <code>operator_1</code> 或 <code>maint_1</code> 可看到对应角色任务。</p>
+      <figure><a href="images/29-h5-tasks.png" target="_blank"><img src="images/29-h5-tasks.png" alt="H5 我的待办" loading="lazy"></a>
+      <figcaption><b>图 2</b> 我的待办，按任务类型分页签。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>2. 现场报修与查询</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>故障报修</h3>
+      <p>首页点"故障报修"进入报修页：先扫设备二维码（也可手动输入），填写故障描述、故障代码，选优先级，可上传现场照片，最后点"提交报修"。</p>
+      <figure><a href="images/31-h5-report.png" target="_blank"><img src="images/31-h5-report.png" alt="H5 故障报修" loading="lazy"></a>
+      <figcaption><b>图 3</b> 故障报修表单：扫码、描述、优先级与照片。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>我的设备</h3>
+      <p>"我的设备"列表可搜索并打开设备详情，与 PC 端共用同一套数据。</p>
+      <figure><a href="images/30-h5-equipment.png" target="_blank"><img src="images/30-h5-equipment.png" alt="H5 设备列表" loading="lazy"></a>
+      <figcaption><b>图 4</b> H5 设备列表。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>统计分析</h3>
+      <p>手机上也能看关键指标与趋势，数据口径与 PC 驾驶舱一致，只是布局改成单列。</p>
+      <figure><a href="images/32-h5-analytics.png" target="_blank"><img src="images/32-h5-analytics.png" alt="H5 统计分析" loading="lazy"></a>
+      <figcaption><b>图 5</b> H5 统计分析页。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>3. 已知缺陷：维修执行页打不开工单</h2>
+  <p class="lead">实操中这个页面没能正常加载，我把它如实记录下来，避免照着指南操作时误以为是自己的问题。</p>
+  <div class="callout"><b>现象：</b>从"我的任务 → 维修"点进工单，或从首页"维修执行"进入，页面跳回工作台并提示"服务器错误，请稍后重试"。<br>
+  <b>根因：</b><code>ExecuteView.vue</code> 读取 <code>route.params.orderId</code>，而 <code>TasksView.vue</code> 跳转用的是 <code>?orderId=</code>（query）。组件拿到的是 <code>undefined</code>，请求 <code>/repair/orders/0</code> 返回错误。<br>
+  <b>绕行：</b>维修主流程在 PC 端完成；报修人确认步骤通过应用自身的 <code>POST /repair/orders/:id/confirm</code> 完成。详见<a href="repair.html#3-报修人确认踩坑记录">维修闭环第 3 节</a>。</div>
+  <figure><a href="images/23b-h5-confirm.png" target="_blank"><img src="images/23b-h5-confirm.png" alt="H5 维修执行报错" loading="lazy"></a>
+  <figcaption><b>图 6</b> 带 <code>?orderId=142</code> 打开维修执行页时的错误提示。</figcaption></figure>
+
+  <div class="links">
+    <a href="index.html">← 入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="../">项目主页</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EAM-Agent 图文操作指南 · 截图来自真实操作</span><span><a href="../">项目主页</a> · <a href="https://github.com/Feng-H/EAM-Agent" target="_blank">源码</a></span></div></footer>
+</body>
+</html>
