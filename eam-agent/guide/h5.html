@@ -14,6 +14,7 @@
     <a href="repair.html">维修闭环</a>
     <a href="modules.html">其他模块</a>
     <a class="active" href="h5.html">手机端</a>
+    <a href="advanced.html">更多操作</a>
   </div>
   <div class="spacer"></div>
   <a class="back" href="modules.html">← 其他模块</a>
@@ -69,11 +70,45 @@
 </section>
 
 <section class="section wrap">
-  <h2>3. 已知缺陷：维修执行页打不开工单</h2>
+  <h2 id="inspection-flow">3. 扫码点检与 NG 自动报修</h2>
+  <p class="lead">这是我实际走完的一次现场点检：手动输入设备二维码 → 逐项判定 → 第一项选 NG → 提交 → 系统自动生成维修工单。提交后工单总数从 142 变成 143。</p>
+  <div class="steps">
+    <div class="step">
+      <h3>进入扫码页</h3>
+      <p>首页点"设备点检"进入 <code>/h5/inspection</code>。可点击黑色区域调用摄像头扫码，网络/权限受限时用下方按钮手动输入设备二维码。</p>
+      <figure><a href="images/45-h5-inspection-scan.png" target="_blank"><img src="images/45-h5-inspection-scan.png" alt="H5 点检扫码页" loading="lazy"></a>
+      <figcaption><b>图 6</b> 点检扫码页，下方是"手动输入设备编号"。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>手动输入二维码</h3>
+      <p>输入 <code>EQ-0001</code> 并确认。系统按编码找到设备并启动点检任务，同时尝试记录 GPS（定位失败不阻断作业）。</p>
+      <figure><a href="images/46-h5-inspection-manual.png" target="_blank"><img src="images/46-h5-inspection-manual.png" alt="手动输入设备编号" loading="lazy"></a>
+      <figcaption><b>图 7</b> 手动输入对话框。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>逐项判定，第一项选 NG</h3>
+      <p>点检查项展开抽屉，显示检查方法与判定标准。第一项"外观检查"选"异常 (NG)"并确认；其余两项选 OK。进度到 100% 后底部按钮变为可提交。</p>
+      <figure><a href="images/48-h5-inspection-item-drawer.png" target="_blank"><img src="images/48-h5-inspection-item-drawer.png" alt="点检项目判定" loading="lazy"></a>
+      <figcaption><b>图 8</b> 检查项抽屉：正常 / 异常二选一。</figcaption></figure>
+      <figure><a href="images/49-h5-inspection-all-done.png" target="_blank"><img src="images/49-h5-inspection-all-done.png" alt="点检项完成" loading="lazy"></a>
+      <figcaption><b>图 9</b> 3/3 完成，第一项标记为 NG。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>提交并查看 NG 结果</h3>
+      <p>点"提交点检结果"，弹窗显示"共检查 3 项，正常 2 项，异常 1 项"并列出异常项目。后端同步创建一张待派单维修工单——NG 不会只留在点检表里。</p>
+      <figure><a href="images/50-h5-inspection-result.png" target="_blank"><img src="images/50-h5-inspection-result.png" alt="点检结果" loading="lazy"></a>
+      <figcaption><b>图 10</b> 点检结果弹窗：发现异常。</figcaption></figure>
+      <div class="hint">验证方式：提交后到 PC 端"维修工单"列表，按"待派单"筛选，能看到新工单；本次实操后工单总数由 142 增至 143。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2 id="h5-known-issue">4. 已知缺陷：维修执行页打不开工单</h2>
   <p class="lead">实操中这个页面没能正常加载，我把它如实记录下来，避免照着指南操作时误以为是自己的问题。</p>
   <div class="callout"><b>现象：</b>从"我的任务 → 维修"点进工单，或从首页"维修执行"进入，页面跳回工作台并提示"服务器错误，请稍后重试"。<br>
   <b>根因：</b><code>ExecuteView.vue</code> 读取 <code>route.params.orderId</code>，而 <code>TasksView.vue</code> 跳转用的是 <code>?orderId=</code>（query）。组件拿到的是 <code>undefined</code>，请求 <code>/repair/orders/0</code> 返回错误。<br>
-  <b>绕行：</b>维修主流程在 PC 端完成；报修人确认步骤通过应用自身的 <code>POST /repair/orders/:id/confirm</code> 完成。详见<a href="repair.html#3-报修人确认踩坑记录">维修闭环第 3 节</a>。</div>
+  <b>绕行：</b>维修主流程在 PC 端完成；报修人确认步骤通过应用自身的 <code>POST /repair/orders/:id/confirm</code> 完成。详见<a href="repair.html#confirm-step">维修闭环第 3 节</a>。</div>
   <figure><a href="images/23b-h5-confirm.png" target="_blank"><img src="images/23b-h5-confirm.png" alt="H5 维修执行报错" loading="lazy"></a>
   <figcaption><b>图 6</b> 带 <code>?orderId=142</code> 打开维修执行页时的错误提示。</figcaption></figure>
 

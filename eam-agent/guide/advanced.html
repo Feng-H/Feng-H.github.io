@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更多操作 · EAM-Agent 图文操作指南</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 操作指南</div>
+  <div class="tabs">
+    <a href="index.html">入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+    <a class="active" href="advanced.html">更多操作</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="modules.html">← 其他模块</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Hands-on Guide / 05</div>
+  <h1>更多动手操作：二维码、库存、密钥与助手</h1>
+  <p>这几项在原指南里只写了"能做什么"，没有展示"怎么做"。这一页补上真实对话框截图：设备二维码、备件入库、创建 API Key、上传 PDF 手册、向 AI 助手提问。</p>
+  <div class="meta"><span>PC 端</span><span>真实对话框</span><span>含失败场景</span></div>
+</header>
+
+<section class="section wrap">
+  <h2>1. 生成设备二维码</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>打开设备详情</h3>
+      <p>正确路径是 <code>/equipment/detail/:id</code>，不是 <code>/equipment/:id</code>（后者会显示空白页）。从设备台账点设备名称进入即可，不必手敲地址。</p>
+      <figure><a href="images/05-equipment-detail.png" target="_blank"><img src="images/05-equipment-detail.png" alt="设备详情" loading="lazy"></a>
+      <figcaption><b>图 1</b> EQ-0001 的详情页，四个操作按钮：编辑设备、查看二维码、点检记录、维修记录。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>查看 / 下载二维码</h3>
+      <p>点"查看二维码"，弹窗里显示真实二维码图片与设备编码，可点"下载二维码"保存后贴到设备现场。</p>
+      <figure><a href="images/34-equipment-qrcode.png" target="_blank"><img src="images/34-equipment-qrcode.png" alt="设备二维码" loading="lazy"></a>
+      <figcaption><b>图 2</b> 设备二维码弹窗。</figcaption></figure>
+      <div class="hint">二维码内容就是设备编码（示例为 <code>EQ-0001</code>）。手机端扫码或"手动输入设备编号"时填的就是它。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>2. 备件入库</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>打开入库对话框</h3>
+      <p>备件管理 → 备件列表 → 目标行的"入库"。需要选择 **工厂**、填写数量与备注；备件库存是按工厂分别记账的，不选工厂会提示"请选择工厂"。</p>
+      <figure><a href="images/36-sparepart-stockin-dialog.png" target="_blank"><img src="images/36-sparepart-stockin-dialog.png" alt="备件入库对话框" loading="lazy"></a>
+      <figcaption><b>图 3</b> 入库对话框：备件、工厂、数量、备注。</figcaption></figure>
+      <div class="hint warn">截图停在对话框：演示库里部分备件的初始库存为 0，且工厂下拉必须选中具体工厂才能提交。实际操作时先选工厂再填数量，点"确定"后库存管理页的余量才会增加。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>3. 创建 API Key</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>填写密钥信息</h3>
+      <p>Agent 集成 → API 密钥 → 创建新密钥。填写名称、描述，勾选权限范围（如 <code>read:equipment</code>），设置频控与有效期。</p>
+      <figure><a href="images/39-apikey-create-dialog.png" target="_blank"><img src="images/39-apikey-create-dialog.png" alt="创建 API 密钥" loading="lazy"></a>
+      <figcaption><b>图 4</b> 创建 API 密钥：名称、Scope、频率限制、过期时间。</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>保存明文密钥</h3>
+      <p>点"确认创建"后弹出一次性明文（<code>ems_</code> 前缀），立刻复制保存。数据库只存 SHA-256 哈希，关掉弹窗就再也看不到了。</p>
+      <figure><a href="images/40-apikey-created.png" target="_blank"><img src="images/40-apikey-created.png" alt="API 密钥已生成" loading="lazy"></a>
+      <figcaption><b>图 5</b> 密钥生成提示：仅显示一次。</figcaption></figure>
+      <div class="hint">有了密钥后，用 <code>X-API-KEY</code> 调 <code>/agent/tools</code> 发现工具、<code>/agent/tools/call</code> 执行工具；Claude / Cursor 也可走 MCP SSE。详见 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/MCP_GUIDE.md" target="_blank" rel="noopener">MCP 接入指南</a>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>4. 上传 PDF 技术手册</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>打开上传对话框</h3>
+      <p>知识库 → PDF 上传。可填标题、选设备类型，然后拖入或点选 PDF（仅 pdf，单文件）。提交后后端异步提取文本并分片。</p>
+      <figure><a href="images/42-manual-upload-dialog.png" target="_blank"><img src="images/42-manual-upload-dialog.png" alt="PDF 手册上传" loading="lazy"></a>
+      <figcaption><b>图 6</b> 上传技术手册对话框。</figcaption></figure>
+      <div class="hint">前端 Nginx 默认限制 10 MB；更大的手册会返回 413，需要在反向代理与前端配置中调大 <code>client_max_body_size</code>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <h2>5. 向 AI 助手提问（失败场景）</h2>
+  <div class="steps">
+    <div class="step">
+      <h3>发送问题</h3>
+      <p>管理助手 → 专家对话 → 输入问题 → 点"发送指令"。截图里的问题是"请分析设备 EQ-0001 的健康状态"，会话与历史会话列表都会留下记录。</p>
+      <figure><a href="images/44-assistant-chat.png" target="_blank"><img src="images/44-assistant-chat.png" alt="AI 助手对话" loading="lazy"></a>
+      <figcaption><b>图 7</b> 提问后助手返回 LLM API error (status 401)。</figcaption></figure>
+      <div class="hint warn"><b>为什么报错：</b>演示环境没有配置 <code>EMS_LLM_API_KEY</code>，也没有可用的模型网关凭据，LLM 调用返回 401。这不是代码缺陷——生产环境按 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener">部署手册</a> 配置 <code>EMS_LLM_BASE_URL</code> / <code>EMS_LLM_API_KEY</code> / <code>EMS_LLM_MODEL</code> 后即可正常对话。左侧健康面板的 RUL/TCO 是本地计算，不依赖 LLM，仍可查看。</div>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="index.html">← 入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+    <a href="../">项目主页</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EAM-Agent 图文操作指南 · 截图来自真实操作</span><span><a href="../">项目主页</a> · <a href="https://github.com/Feng-H/EAM-Agent" target="_blank">源码</a></span></div></footer>
+</body>
+</html>
