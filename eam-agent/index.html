@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EAM-Agent · 设备全生命周期管理平台</title>
+<meta name="description" content="EAM-Agent：面向集团多工厂的设备全生命周期管理平台，MCP-Ready 的 Agent 能力底座。架构设计、功能模块、操作说明与作者信息。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='12' fill='%231B365D'/><text x='50' y='68' font-family='serif' font-size='55' font-weight='bold' fill='white' text-anchor='middle'>E</text></svg>">
+<style>
+:root{
+  --canvas:#F5F4ED; --paper:#FAF9F5; --ink:#1B365D; --carbon:#2D3748;
+  --muted:#718096; --border:#e4e1d6; --accent:#E8753A;
+  --serif:"Charter","Songti SC","Noto Serif SC",serif;
+  --sans:"Inter","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--canvas);color:var(--carbon);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+code,pre{font-family:var(--mono)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 1.5rem}
+.serif{font-family:var(--serif)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(245,244,237,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1120px;margin:auto;padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--serif);font-size:1.05rem;color:var(--ink);font-weight:600;white-space:nowrap}
+.brand-mark{width:1.6rem;height:1.6rem;border-radius:5px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:.8rem}
+.nav-links{display:flex;gap:1.4rem;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+.nav-links a{padding-bottom:2px;border-bottom:1px solid transparent;transition:.15s}
+.nav-links a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.nav-ext{display:flex;gap:.6rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.55rem 1rem;border-radius:4px;font-size:.8rem;font-weight:600;border:1px solid var(--ink);transition:.18s}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#244a7c}
+.btn-ghost{color:var(--ink);background:transparent}
+.btn-ghost:hover{background:rgba(27,54,93,.07)}
+@media(max-width:860px){.nav-links{display:none}.nav-ext .btn-ghost{display:none}}
+
+/* hero */
+.hero{padding:6rem 0 4.5rem;border-bottom:1px solid var(--border)}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:center}
+@media(max-width:860px){.hero{padding:3.5rem 0 3rem}.hero-grid{grid-template-columns:1fr;gap:2rem}}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.14;letter-spacing:-.02em;color:var(--ink);font-weight:500}
+.hero h1 span{color:var(--accent)}
+.hero-lead{font-size:1.12rem;color:var(--muted);margin:1.4rem 0 2rem;max-width:38rem}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.metric{background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:1.2rem}
+.metric b{display:block;font-family:var(--serif);font-size:1.8rem;color:var(--ink);line-height:1.2}
+.metric span{font-size:.75rem;color:var(--muted)}
+.snapshot{border:1px solid var(--border);border-radius:8px;background:var(--paper);padding:1.3rem;font-family:var(--mono);font-size:.78rem;color:var(--muted);box-shadow:0 14px 40px -24px rgba(27,54,93,.35)}
+.snapshot .line{display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px dashed var(--border)}
+.snapshot .line:last-child{border:0}
+.snapshot .line b{color:var(--ink);font-weight:600}
+
+/* sections */
+.section{padding:4.8rem 0;border-bottom:1px solid var(--border)}
+.section-head{margin-bottom:2.5rem}
+.section-num{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;color:var(--accent)}
+.section h2{font-size:clamp(1.7rem,3.5vw,2.4rem);font-weight:500;color:var(--ink);margin:.3rem 0 .7rem}
+.section-intro{color:var(--muted);max-width:52rem;font-size:.98rem}
+
+/* architecture */
+.stack{display:flex;flex-direction:column;gap:.2rem;align-items:stretch}
+.row{display:grid;gap:.8rem}
+.row.clients{grid-template-columns:repeat(4,1fr)}
+.row.domain{grid-template-columns:repeat(4,1fr)}
+.row.store{grid-template-columns:1.6fr 1fr}
+@media(max-width:860px){.row.clients,.row.domain,.row.store{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.row.clients,.row.domain,.row.store{grid-template-columns:1fr}}
+.box{background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:1rem;text-align:center}
+.box strong{display:block;color:var(--ink);font-size:.9rem;margin-bottom:.2rem}
+.box small{color:var(--muted);font-size:.73rem}
+.box.gateway{background:var(--ink);border-color:var(--ink);color:#dbe7f5}
+.box.gateway strong{color:#fff}
+.box.gateway small{color:#b9cbe0}
+.box.db{background:#fff7f1;border-color:#f3d6c2}
+.arrow{text-align:center;color:var(--accent);font-family:var(--mono);font-size:1rem;line-height:1.4}
+.caption{font-size:.8rem;color:var(--muted);margin-top:1rem}
+.principles{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:2.2rem}
+@media(max-width:700px){.principles{grid-template-columns:1fr}}
+.principle{border-left:2px solid var(--accent);padding:.2rem 0 .2rem 1rem}
+.principle b{display:block;color:var(--ink);font-size:.92rem}
+.principle span{font-size:.85rem;color:var(--muted)}
+.flow{margin-top:2.5rem;background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:1.4rem}
+.flow h3{font-size:.9rem;color:var(--ink);margin-bottom:1rem;font-family:var(--serif)}
+.flow-line{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.78rem}
+.flow-line i{font-style:normal;color:var(--accent)}
+
+/* modules */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:1.35rem;transition:.2s}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -18px rgba(27,54,93,.5)}
+.card .idx{font-family:var(--mono);font-size:.7rem;color:var(--accent)}
+.card h3{font-size:1rem;color:var(--ink);margin:.35rem 0 .5rem;font-weight:600}
+.card p{font-size:.85rem;color:var(--muted)}
+.states{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:1.8rem 0 .6rem}
+.state{border:1px solid var(--border);background:var(--paper);border-radius:4px;padding:.5rem .7rem;font-size:.78rem;color:var(--ink)}
+.state b{font-family:var(--mono);font-size:.68rem;color:var(--accent);margin-right:.3rem}
+.states i{font-style:normal;color:var(--muted)}
+.roles{width:100%;border-collapse:collapse;margin-top:2rem;font-size:.85rem}
+.roles th,.roles td{text-align:left;padding:.7rem .6rem;border-bottom:1px solid var(--border)}
+.roles th{color:var(--ink);font-size:.75rem;letter-spacing:.05em}
+.roles td{color:var(--muted)}
+.roles code{font-size:.78rem;color:var(--ink);background:var(--paper);padding:.1rem .35rem;border-radius:3px}
+
+/* operations */
+.code{background:var(--ink);color:#dce8f6;border-radius:8px;padding:1.2rem 1.3rem;overflow:auto;font-size:.78rem;line-height:1.75;margin:1.2rem 0}
+.code .c{color:#8ba9cc}
+.code .k{color:#ffb27a}
+.demo{margin-top:1.6rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:700px){.demo{grid-template-columns:1fr}}
+.demo .card b{color:var(--ink)}
+.demo a{color:var(--accent);border-bottom:1px solid currentColor}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:2rem}
+.step{border-top:2px solid var(--ink);padding-top:.9rem}
+.step b{display:block;color:var(--ink);font-size:.95rem;margin-bottom:.4rem}
+.step ul{padding-left:1.1rem;font-size:.84rem;color:var(--muted)}
+.step li{margin:.25rem 0}
+.faq{margin-top:2.2rem}
+.faq details{border-bottom:1px solid var(--border);padding:.8rem 0}
+.faq summary{cursor:pointer;color:var(--ink);font-size:.9rem;font-weight:600}
+.faq p{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+.doclinks{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.8rem}
+.doclinks a{font-size:.78rem;border:1px solid var(--border);border-radius:4px;padding:.45rem .7rem;color:var(--ink);background:var(--paper)}
+.doclinks a:hover{border-color:var(--ink)}
+
+/* about */
+.about{display:grid;grid-template-columns:180px 1fr;gap:2.5rem;align-items:start}
+@media(max-width:700px){.about{grid-template-columns:1fr;gap:1.5rem}}
+.avatar{width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--border)}
+.about h3{font-size:1.7rem;color:var(--ink);font-weight:500}
+.about .sub{color:var(--muted);font-size:.9rem;margin:.2rem 0 1.3rem}
+.about p{font-size:.94rem;margin-bottom:1rem}
+.about strong{color:var(--ink)}
+.quote{border-left:2px solid var(--accent);padding:.4rem 0 .4rem 1.2rem;margin:1.5rem 0;font-family:var(--serif);font-size:1.05rem;color:var(--ink)}
+.about-links{display:flex;gap:1rem;flex-wrap:wrap;font-size:.82rem;color:var(--ink)}
+.about-links a{border-bottom:1px solid var(--border)}
+.about-links a:hover{border-color:var(--ink)}
+
+footer{padding:2.5rem 0 3.5rem;color:var(--muted);font-size:.78rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+footer a{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">E</span> EAM-Agent</div>
+    <div class="nav-links">
+      <a href="#architecture">架构设计</a>
+      <a href="#modules">功能模块</a>
+      <a href="#operations">操作说明</a>
+      <a href="#about">关于我</a>
+    </div>
+    <div class="nav-ext">
+      <a class="btn btn-ghost" href="https://github.com/Feng-H/EAM-Agent" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary" href="https://3000-agrcwzhny5gxvgcac5zsvbvy6u.instabox.tech" target="_blank" rel="noopener">在线演示</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Equipment Management × AI Agent Platform</div>
+      <h1 class="serif">设备全生命周期管理<br><span>MCP-Ready 的 Agent 底座</span></h1>
+      <p class="hero-lead">从设备台账、点检、维修、保养、备件，到知识库、管理驾驶舱与 AI 运维助手——一个面向集团多工厂的统一平台，也是可以被外部智能体安全调用的工业能力底座。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#architecture">看架构设计</a>
+        <a class="btn btn-ghost" href="#operations">5 分钟跑起来</a>
+      </div>
+    </div>
+    <div class="snapshot">
+      <div class="line"><span>backend</span><b>Go 1.24 · Gin · GORM</b></div>
+      <div class="line"><span>frontend</span><b>Vue 3 · Vite 7 · PC + H5</b></div>
+      <div class="line"><span>storage</span><b>PostgreSQL 15 · Redis 7</b></div>
+      <div class="line"><span>workflow</span><b>7 states, no skipped steps</b></div>
+      <div class="line"><span>agent tools</span><b>19 · scoped &amp; hashed keys</b></div>
+      <div class="line"><span>tenant</span><b>factory-level isolation</b></div>
+      <div class="line"><span>license</span><b>GPL-3.0</b></div>
+    </div>
+  </div>
+</header>
+
+<section id="architecture" class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">01 / ARCHITECTURE</div>
+      <h2 class="serif">架构设计</h2>
+      <p class="section-intro">一句话概括：<strong>一个后端、两套界面、一条存储路径、多个安全出口</strong>。所有入口都经过同一层认证与工厂授权，所有业务写入都落到 PostgreSQL。</p>
+    </div>
+
+    <div class="stack">
+      <div class="arrow">▼　四类入口</div>
+      <div class="row clients">
+        <div class="box"><strong>PC 工作台</strong><small>Vue 3 + Element Plus<br>管理 / 制表 / 驾驶舱</small></div>
+        <div class="box"><strong>H5 现场端</strong><small>Vue 3 + Vant<br>扫码 / 点检 / 报修</small></div>
+        <div class="box"><strong>飞书机器人</strong><small>Webhook + 账号绑定<br>对话式运维</small></div>
+        <div class="box"><strong>外部 Agent</strong><small>MCP SSE / stdio<br>API Key + Scope</small></div>
+      </div>
+      <div class="arrow">▼</div>
+      <div class="row"><div class="box gateway"><strong>API 网关 · /api/v1</strong><small>Gin 路由 · JWT / API Key 认证 · 角色与工厂双重授权 · 频控 · Trace ID</small></div></div>
+      <div class="arrow">▼</div>
+      <div class="row domain">
+        <div class="box"><strong>repairflow</strong><small>七态维修状态机<br>唯一状态写入口</small></div>
+        <div class="box"><strong>authz</strong><small>多工厂作用域<br>查询与工具统一过滤</small></div>
+        <div class="box"><strong>agent 子系统</strong><small>对话 / 技能 / 分析器<br>工具注册表 + RAG</small></div>
+        <div class="box"><strong>mcpdispatch</strong><small>JSON-RPC / MCP<br>stdio 与 SSE 共用</small></div>
+      </div>
+      <div class="arrow">▼</div>
+      <div class="row store">
+        <div class="box db"><strong>PostgreSQL 15 · 唯一存储</strong><small>GORM AutoMigrate · 30+ 实体 · 真库测试 · 备份可恢复</small></div>
+        <div class="box"><strong>Redis 7</strong><small>缓存 / 频控辅助</small></div>
+      </div>
+    </div>
+    <p class="caption">部署形态：Docker Compose 编排 postgres / redis / backend / frontend，前端 Nginx 负责 SPA history 回退与 <code>/api</code> 反向代理。</p>
+
+    <div class="principles">
+      <div class="principle"><b>单一存储</b><span>没有 memory 模式。开发、CI、生产跑同一条数据路径，绿测即可信。</span></div>
+      <div class="principle"><b>单一工作流所有者</b><span>维修状态只能经 repairflow 流转，处理器和 Agent 工具都无法跳步。</span></div>
+      <div class="principle"><b>工厂级隔离</b><span>角色决定能不能做，工厂决定能不能看；Agent 工具与只读 SQL 同样受限。</span></div>
+      <div class="principle"><b>证据链</b><span>Agent 的每个结论都能回溯到工单、点检记录或手册分片，无证据即无效。</span></div>
+      <div class="principle"><b>安全 Key</b><span>API Key 只存 SHA-256 哈希，带 Scope、有效期、分钟级频控，权限继承生成者。</span></div>
+      <div class="principle"><b>CI 跑真提交</b><span>GitHub Actions 启动一次性沙箱，推送当前提交后构建、测试、冒烟。</span></div>
+    </div>
+
+    <div class="flow">
+      <h3>核心数据流 · 一次异常的闭环</h3>
+      <div class="flow-line">
+        <span class="state">扫码点检 NG</span><i>→</i>
+        <span class="state">自动报修</span><i>→</i>
+        <span class="state">派单</span><i>→</i>
+        <span class="state">维修 + 备件消耗</span><i>→</i>
+        <span class="state">报修人确认</span><i>→</i>
+        <span class="state">审核关单</span><i>→</i>
+        <span class="state">转知识库 / 驾驶舱</span>
+      </div>
+      <p class="caption">NG 无法只留在点检表里——它一定会生成工单；审核通过后设备才恢复运行，费用与停机损失同步计入分析。</p>
+    </div>
+  </div>
+</section>
+
+<section id="modules" class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">02 / MODULES</div>
+      <h2 class="serif">功能模块</h2>
+      <p class="section-intro">十个模块覆盖设备从"进厂"到"退役"的全过程，PC 负责管理与分析，H5 负责现场执行。</p>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="idx">01 · LEDGER</div><h3>设备台账</h3><p>基地 → 工厂 → 车间三级组织；设备类型、二维码、财务字段、责任维修工，以及封存 / 报废 / 启用状态流转。</p></div>
+      <div class="card"><div class="idx">02 · INSPECTION</div><h3>点检管理</h3><p>类型模板与检查项、周期任务、扫码 + GPS 现场执行；出现 NG 自动创建维修工单。</p></div>
+      <div class="card"><div class="idx">03 · REPAIR</div><h3>维修工单</h3><p>七态闭环、人工派单、解决方案与工时、备件消耗、费用明细、报修确认与审核，一键转知识库。</p></div>
+      <div class="card"><div class="idx">04 · MAINTENANCE</div><h3>保养管理</h3><p>一级 / 二级保养计划，按周期生成任务，现场逐项执行，NG 同样自动报修。</p></div>
+      <div class="card"><div class="idx">05 · SPARE PARTS</div><h3>备件管理</h3><p>目录与安全库存、按工厂库存、出入库流水、工单消耗归集与低库存预警。</p></div>
+      <div class="card"><div class="idx">06 · ANALYTICS</div><h3>管理驾驶舱</h3><p>MTTR / MTBF、可用率、完成率、故障 TOP、可靠性排名、30 天趋势，支持多工厂筛选。</p></div>
+      <div class="card"><div class="idx">07 · KNOWLEDGE</div><h3>知识库</h3><p>故障 → 原因 → 方案文章、维修一键沉淀、PDF 手册上传与分片，专家知识与手册混合检索。</p></div>
+      <div class="card"><div class="idx">08 · AI ASSISTANT</div><h3>智能运维助手</h3><p>多轮对话与技能 SOP、维修 / 保养审计、RUL / TCO / 亚健康 / 退役评估，回答附证据卡片。</p></div>
+      <div class="card"><div class="idx">09 · AGENT PLATFORM</div><h3>Agent 平台</h3><p>MCP 工具发现与调用、哈希 API Key + Scope + 频控、Webhook 事件推送、工厂级数据隔离。</p></div>
+      <div class="card"><div class="idx">10 · LARK</div><h3>飞书集成</h3><p>每用户独立机器人、回调签名校验、账号绑定，把维修问题直接抛给 AI 助手。</p></div>
+    </div>
+
+    <h3 class="serif" style="color:var(--ink);font-size:1.15rem;margin-top:3rem">维修七态</h3>
+    <div class="states">
+      <span class="state"><b>1</b>待派单</span><i>→</i>
+      <span class="state"><b>2</b>已派单</span><i>→</i>
+      <span class="state"><b>3</b>维修中</span><i>→</i>
+      <span class="state"><b>4</b>待测试</span><i>→</i>
+      <span class="state"><b>5</b>待审核</span><i>→</i>
+      <span class="state"><b>6</b>已审核</span><i>→</i>
+      <span class="state"><b>7</b>已关闭</span>
+    </div>
+    <p class="caption">待测试可驳回退回维修中；审核驳回同样退回维修中并清空确认时间。审核通过时一次完成 audited → closed，并把设备恢复为运行。</p>
+
+    <table class="roles">
+      <thead><tr><th>角色</th><th>等级</th><th>典型职责</th><th>数据范围</th></tr></thead>
+      <tbody>
+        <tr><td><code>operator</code></td><td>1</td><td>点检、一级保养、现场报修</td><td>本人经手的设备与任务</td></tr>
+        <tr><td><code>maintenance</code></td><td>2</td><td>接单维修、二级保养、领用备件</td><td>所属工厂</td></tr>
+        <tr><td><code>engineer</code></td><td>3</td><td>模板与计划、审核维修、知识库</td><td>所属工厂（可多厂）</td></tr>
+        <tr><td><code>supervisor</code></td><td>4</td><td>驾驶舱、状态监控、OEE 分析</td><td>所属工厂（可多厂）</td></tr>
+        <tr><td><code>admin</code></td><td>5</td><td>组织架构、账号审批、基础数据</td><td>全部工厂</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="operations" class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">03 / OPERATIONS</div>
+      <h2 class="serif">操作说明</h2>
+      <p class="section-intro">下面是从零部署到日常作业的最短路径；完整步骤、FAQ 与排障见操作手册和部署运维文档。</p>
+    </div>
+
+    <h3 style="color:var(--ink);font-size:1rem;margin-bottom:.4rem">3.1 五分钟部署</h3>
+    <div class="code"><span class="c"># 1. 克隆并配置</span>
+git clone https://github.com/Feng-H/EAM-Agent.git
+cd EAM-Agent
+cp .env.example .env
+<span class="c"># 必改：数据库密码与 JWT 密钥</span>
+sed -i <span class="k">"s/^EMS_DATABASE_PASSWORD=.*/EMS_DATABASE_PASSWORD=$(openssl rand -hex 16)/"</span> .env
+echo <span class="k">"EMS_JWT_SECRET=$(openssl rand -hex 32)"</span> &gt;&gt; .env
+
+<span class="c"># 2. 启动（首次自动建表 + 灌演示数据）</span>
+docker compose up -d --build
+
+<span class="c"># 3. 验证</span>
+curl http://localhost:3000/health
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H <span class="k">'Content-Type: application/json'</span> \
+  -d <span class="k">'{"username":"admin","password":"admin123"}'</span></div>
+
+    <div class="demo">
+      <div class="card"><div class="idx">LIVE DEMO</div><h3>在线演示</h3><p><a href="https://3000-agrcwzhny5gxvgcac5zsvbvy6u.instabox.tech" target="_blank" rel="noopener">feng-h 的演示站</a><br>账号 <b>demo_supervisor / admin123</b>（主管，仅演示工厂）；手机可直接访问 <code>/h5</code>。</p></div>
+      <div class="card"><div class="idx">LOCAL DEV</div><h3>本地开发</h3><p>Go 1.24 + Node 20+ + PostgreSQL 15 + Redis 7。<code>./start-dev.sh</code> 一键起前后端；前端 <code>:5173</code>，后端 <code>:8080</code>。</p></div>
+    </div>
+
+    <h3 style="color:var(--ink);font-size:1rem;margin:2.4rem 0 .4rem">3.2 按角色上手</h3>
+    <div class="steps">
+      <div class="step"><b>操作工</b><ul><li>手机打开 <code>/h5</code>，扫设备二维码</li><li>逐项点 OK / NG，提交点检</li><li>设备异常时直接报修，拍照上传</li></ul></div>
+      <div class="step"><b>维修工</b><ul><li>在"我的维修任务"接单</li><li>点"开始维修"（自动带 GPS）</li><li>填方案、工时、备件与费用，提交待测试</li></ul></div>
+      <div class="step"><b>工程师</b><ul><li>配置点检模板与保养计划</li><li>派单、审核维修并可调整费用</li><li>把已关闭工单转成知识库文章</li></ul></div>
+      <div class="step"><b>主管 / 管理员</b><ul><li>在驾驶舱看 MTTR / MTBF 与排名</li><li>多工厂筛选、查看任务趋势</li><li>管理员负责组织架构与账号审批</li></ul></div>
+      <div class="step"><b>外部 Agent</b><ul><li>在"Agent 集成"创建 API Key，选 Scope</li><li>用 <code>X-API-KEY</code> 调 <code>/agent/tools</code> 与 <code>/tools/call</code></li><li>Claude / Cursor 可走 MCP SSE 或本地 stdio</li></ul></div>
+    </div>
+
+    <div class="faq">
+      <h3 style="color:var(--ink);font-size:1rem;margin:2.6rem 0 .5rem">3.3 常见问题</h3>
+      <details><summary>点检提交后为什么没有工单？</summary><p>只有存在 NG 项才会自动报修，全 OK 不会建单。</p></details>
+      <details><summary>工单点"开始维修"报错？</summary><p>只有"已派单"状态能开始；"待派单"需要先由工程师 / 主管 / 管理员派单。</p></details>
+      <details><summary>审核按钮没有权限？</summary><p>审核只对 admin / engineer / supervisor 开放，且工单必须处于"待审核"。</p></details>
+      <details><summary>登录后强制跳到改密页？</summary><p>新建账号默认 <code>must_change_password=true</code>。公开演示账号已清除该标志，生产账号请按要求改密。</p></details>
+      <details><summary>智能助手回答很空？</summary><p>检查是否配置了 LLM API Key；未配置时只有规则 / 预览模式，不给生成式结论。</p></details>
+      <details><summary>上传 PDF 手册返回 413？</summary><p>前端 Nginx 默认限制 10 MB，在反向代理与前端配置中调大 <code>client_max_body_size</code>。</p></details>
+    </div>
+
+    <div class="doclinks">
+      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/OPERATIONS_MANUAL.md" target="_blank" rel="noopener">系统操作手册</a>
+      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener">部署与运维</a>
+      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/API_REFERENCE.md" target="_blank" rel="noopener">API 参考</a>
+      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/MCP_GUIDE.md" target="_blank" rel="noopener">MCP 接入指南</a>
+      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/KNOWN_ISSUES.md" target="_blank" rel="noopener">已知问题</a>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-num">04 / ABOUT</div>
+      <h2 class="serif">关于我</h2>
+    </div>
+    <div class="about">
+      <img class="avatar" src="../simple.png" alt="Huang Feng">
+      <div>
+        <h3 class="serif">黄峰 · Huang Feng</h3>
+        <p class="sub">Building AI Agents &amp; Cognitive Engineering · 制造业背景（MES / 自动化）</p>
+        <p>15 年高端制造经验（面板 / 医疗器械 / 工程机械），从涂布工艺设备专家一路走到集团级数字化负责人，再到 K12 AI 教育公司的 AI 产品经理。既主导过覆盖 <strong>9 大事业部、40+ 工厂</strong>的 EAM 系统落地，也独立交付过"原型设计 → 知识图谱 → Qwen 35B 私有化部署 → 微服务上线"的完整 AI 产品。</p>
+        <p>在集团设备管理中，我推动设备业务在线化，率先在制造领域落地 <strong>LLM + RAG 维修 AI 助手</strong>（方案采纳率 63%），制定集团设备管理制度与考核规则，设备付现费用率每年降低约 8%。这个仓库就是那段实践沉淀下来、并继续演进的开源版本。</p>
+        <p class="quote">真正有用的数字化，源于对业务的深刻理解，而不是对技术的追逐。</p>
+        <div class="about-links">
+          <a href="../index.html">个人主页</a>
+          <a href="../resume.pdf" target="_blank" rel="noopener">简历 PDF</a>
+          <a href="https://github.com/Feng-H" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/Feng-H/EAM-Agent" target="_blank" rel="noopener">EAM-Agent 源码</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <span>EAM-Agent · GPL-3.0 · Copyright © 2025 Feng-H</span>
+    <span><a href="../index.html">← 返回个人主页</a> · <a href="#architecture">回到顶部 ↑</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
