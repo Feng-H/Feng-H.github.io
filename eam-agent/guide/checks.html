@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>检查结果与验收截图 · EAM-Agent</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 操作指南</div>
+  <div class="tabs">
+    <a href="index.html">入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+    <a href="advanced.html">更多操作</a>
+    <a class="active" href="checks.html">检查结果</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="../">← 项目主页</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Verification / 2026-11-30</div>
+  <h1>修复项逐条验收（含截图）</h1>
+  <p>这一页回答"其他异常是不是都修了、有没有真检查过"。答案分三层：<strong>已修复并实测</strong>五项、<strong>属于设计而非缺陷</strong>三项、<strong>唯一未配置的环境项</strong>一项（LLM Key）。所有截图来自合并后 main 重建的演示站。</p>
+  <div class="meta"><span>提交 d5f80a3</span><span>真实浏览器验证</span><span>5 项已修复</span><span>1 项环境限制</span></div>
+</header>
+
+<section class="section wrap">
+  <h2>1. 逐项结果</h2>
+  <table class="roles" style="margin-top:0">
+    <thead><tr><th>检查项</th><th>结果</th><th>证据</th></tr></thead>
+    <tbody>
+      <tr><td>主管可审核知识草稿 / 管理技能</td><td>✅ 200（之前 403）</td><td>图 1、图 2</td></tr>
+      <tr><td>H5 维修执行页可用 <code>?orderId=</code> 打开工单</td><td>✅ 正常显示工单详情</td><td>图 3</td></tr>
+      <tr><td>"待测试"工单不再显示审核按钮</td><td>✅ 仅"待审核"显示</td><td>图 4</td></tr>
+      <tr><td>前端上传上限 50 MB</td><td>✅ 容器内配置已确认</td><td>下方命令</td></tr>
+      <tr><td>仓库中的 42 MB 二进制已移除</td><td>✅ git 跟踪列表为空</td><td>下方命令</td></tr>
+      <tr><td>统计缓存命中</td><td>✅ MISS → HIT</td><td>响应头，见 API 参考</td></tr>
+      <tr><td>LLM 对话</td><td>⚠️ 401</td><td>图 5：演示环境未配置 Key</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="section wrap">
+  <h2>2. 主管知识审核（原 manager 角色误判）</h2>
+  <p class="lead">用 <code>demo_supervisor / admin123</code> 登录，调用知识草稿接口返回 <code>200 []</code>（修复前是 403），管理助手的"知识审核"页也能正常打开。</p>
+  <figure><a href="images/53-fixed-supervisor-knowledge.png" target="_blank"><img src="images/53-fixed-supervisor-knowledge.png" alt="主管知识审核页" loading="lazy"></a>
+  <figcaption><b>图 1</b> 主管账号登录后，左侧"知识审核"可用，页面显示待审核列表（当前为空）。</figcaption></figure>
+  <pre class="code"><span class="c"># 浏览器内以主管身份请求</span>
+GET /api/v1/agent/knowledges
+→ 200 []      <span class="c"># 修复前：403 FORBIDDEN</span></pre>
+</section>
+
+<section class="section wrap">
+  <h2>3. H5 维修执行页（原路由参数不一致）</h2>
+  <p class="lead">从任务页跳转传的是 <code>?orderId=</code>，组件以前读 <code>route.params</code>，导致跳回工作台并报"服务器错误"。修复后用 <code>/h5/repair/execute?orderId=145</code> 直接打开，工单详情正常加载。</p>
+  <figure><a href="images/52-fixed-h5-repair-execute.png" target="_blank"><img src="images/52-fixed-h5-repair-execute.png" alt="H5 维修执行页" loading="lazy"></a>
+  <figcaption><b>图 2</b> 工单 #145 正常显示：设备、故障描述、解决方案、工时。</figcaption></figure>
+</section>
+
+<section class="section wrap">
+  <h2>4. 审核按钮只在该出现时出现</h2>
+  <p class="lead">同一个列表里放了两张工单做对照：<strong>#144 待测试</strong> 只有"详情"，没有"审核"；<strong>#145 待审核</strong> 才有"审核"。这消除了以前在待测试点审核撞状态机 500 的问题。</p>
+  <figure><a href="images/51-fixed-no-audit-on-testing.png" target="_blank"><img src="images/51-fixed-no-audit-on-testing.png" alt="工单列表状态对照" loading="lazy"></a>
+  <figcaption><b>图 3</b> #144 待测试 → 仅"详情"；#145 待审核 → "详情 + 审核"。</figcaption></figure>
+</section>
+
+<section class="section wrap">
+  <h2>5. 配置与仓库卫生（命令验证）</h2>
+  <pre class="code"><span class="c"># 前端容器内的上传上限</span>
+$ docker exec ems-frontend grep client_max_body_size /etc/nginx/nginx.conf
+client_max_body_size 50M;
+
+<span class="c"># 仓库不再跟踪编译产物</span>
+$ git ls-files backend/ems-api
+<span class="c">(无输出)</span></pre>
+  <div class="callout">外层宿主机 / NPM 的 Nginx 如设置了更小的 <code>client_max_body_size</code>，仍需单独调大；容器侧已不是瓶颈。</div>
+</section>
+
+<section class="section wrap">
+  <h2>6. 唯一剩余的环境限制：LLM Key</h2>
+  <p class="lead">向管理助手提问会返回 <code>LLM API error (status 401)</code>。这不是代码缺陷：演示站 <code>.env</code> 里没有配置模型的 Base URL / Key / Model。右侧健康面板的 RUL、TCO、风险征兆是本地计算，不依赖 LLM，仍可正常查看。</p>
+  <figure><a href="images/44-assistant-chat.png" target="_blank"><img src="images/44-assistant-chat.png" alt="助手 401 错误" loading="lazy"></a>
+  <figcaption><b>图 4</b> 未配置 LLM Key 时的真实响应。</figcaption></figure>
+  <pre class="code"><span class="c"># 生产环境在 .env 中配置</span>
+EMS_LLM_PROVIDER=openai
+EMS_LLM_BASE_URL=https://api.siliconflow.cn/v1
+EMS_LLM_API_KEY=sk-xxxx
+EMS_LLM_MODEL=deepseek-ai/DeepSeek-V3</pre>
+</section>
+
+<section class="section wrap">
+  <h2>7. 明确不属于缺陷的三项</h2>
+  <div class="callout">
+    <b>AutoAssign 未接线：</b>代码里有这个方法但没有路由调用，且维修工列表是 TODO。当前是有意的"人工派单"，属于未实现功能，不是异常。<br><br>
+    <b>Swagger spec 未生成：</b><code>/swagger/*</code> 路由存在但没有 spec 文件；完整接口清单在 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/API_REFERENCE.md" target="_blank" rel="noopener">API 参考</a> 中。<br><br>
+    <b>首登强制改密：</b><code>must_change_password</code> 默认 true 是刻意的安全默认；公开演示账号在种子后显式清除该标志。
+  </div>
+
+  <div class="links">
+    <a href="index.html">← 入门</a>
+    <a href="repair.html">维修闭环</a>
+    <a href="modules.html">其他模块</a>
+    <a href="h5.html">手机端</a>
+    <a href="advanced.html">更多操作</a>
+    <a href="../">项目主页</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EAM-Agent 图文操作指南 · 截图来自真实操作</span><span><a href="../">项目主页</a> · <a href="https://github.com/Feng-H/EAM-Agent" target="_blank">源码</a></span></div></footer>
+</body>
+</html>
