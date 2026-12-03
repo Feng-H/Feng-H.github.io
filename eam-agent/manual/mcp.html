@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP 接入指南 · EAM-Agent 在线手册</title>
+<meta name="description" content="EAM-Agent MCP (Model Context Protocol) 接入指南 · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="active" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#一支持的-mcp-tools-核心工具集">一、支持的 MCP Tools (核心工具集)</a><a class="lvl-2" href="#二获取访问令牌-api-密钥-pat">二、获取访问令牌 (API 密钥 / PAT)</a><a class="lvl-2" href="#三客户端接入配置支持两种模式">三、客户端接入配置（支持两种模式）</a><a class="lvl-3" href="#模式一本地-stdio-桥接模式推荐用于-claude-desktop-本地命令行">模式一：本地 stdio 桥接模式（推荐用于 Claude Desktop / 本地命令行）</a><a class="lvl-3" href="#模式二原生云端-sse-直连模式推荐用于-cursor-web-无需本地二进制">模式二：原生云端 SSE 直连模式（推荐用于 Cursor / Web / 无需本地二进制）</a><a class="lvl-2" href="#四自然语言交互示例">四、自然语言交互示例</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：docs/MCP_GUIDE.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="eam-agent-mcp-model-context-protocol-接入指南"><a class="anchor" href="#eam-agent-mcp-model-context-protocol-接入指南" aria-hidden="true">#</a>EAM-Agent MCP (Model Context Protocol) 接入指南</h1>
+<p>EAM-Agent 原生支持 Anthropic 开源的 <strong>MCP (Model Context Protocol 2024-11-05)</strong> 协议。 任何支持 MCP 的宿主客户端（如 <strong>Claude Desktop</strong>, <strong>Cursor</strong>, <strong>Hermes</strong>, <strong>Cline</strong> 等）都可以通过 <strong>本地 stdio 桥接</strong> 或 <strong>原生云端 SSE (Server-Sent Events)</strong> 两种模式直连 EAM-Agent，让大模型直接感知并操作工业设备管理系统。</p>
+<hr>
+<h2 id="一支持的-mcp-tools-核心工具集"><a class="anchor" href="#一支持的-mcp-tools-核心工具集" aria-hidden="true">#</a>一、支持的 MCP Tools (核心工具集)</h2>
+<p>通过 MCP，外部 Agent 能够调用经过多租户与 RBAC 安全隔离的工业级工具（共计 19 个，含 1 个别名）：</p>
+<div class="table-wrap"><table><thead><tr><th>工具分类</th><th>工具名称</th><th>功能描述</th><th>核心入参</th></tr></thead><tbody><tr><td><strong>设备台账</strong></td><td><code>search_equipment</code></td><td>根据名称、设备编码或规格型号检索设备档案</td><td><code>keyword</code> (string)</td></tr><tr><td></td><td><code>get_equipment_profile</code></td><td>获取设备基础档案、出厂规格与位置</td><td><code>equipment_id</code> (int)</td></tr><tr><td></td><td><code>get_equipment_financials</code></td><td>查询设备原值、折旧净值与停机小时损失</td><td><code>equipment_id</code> (int)</td></tr><tr><td><strong>健康与预测</strong></td><td><code>get_equipment_health</code></td><td>获取设备实时健康评分、劣化状态与 RUL 寿命预测</td><td><code>equipment_id</code> (int)</td></tr><tr><td></td><td><code>predict_remaining_life</code></td><td>专用 RUL 剩余使用寿命预测算法</td><td><code>equipment_id</code> (int)</td></tr><tr><td></td><td><code>detect_symptoms</code></td><td>设备亚健康与隐患征兆识别</td><td><code>equipment_id</code> (int)</td></tr><tr><td></td><td><code>get_tco_analysis</code></td><td>全生命周期总成本（维修+停机+折旧）分析</td><td><code>equipment_id</code> (int)</td></tr><tr><td></td><td><code>get_retirement_recommendation</code></td><td>报废与以旧换新决策评估分析</td><td><code>equipment_id</code> (int)</td></tr><tr><td><strong>工单全流程</strong></td><td><code>report_repair</code></td><td>设备发生异常时自动创建报修工单</td><td><code>equipment_id</code>, <code>fault_description</code>, <code>priority</code></td></tr><tr><td></td><td><code>update_repair_progress</code></td><td>记录排故维修进度、排查动作与过程日志</td><td><code>order_id</code>, <code>progress_note</code></td></tr><tr><td></td><td><code>close_repair_order</code></td><td>故障消缺结案，记录原因与解决方案并关闭工单</td><td><code>order_id</code>, <code>solution</code>, <code>fault_reason</code></td></tr><tr><td></td><td><code>get_failure_stats</code></td><td>设备历史故障频率、MTTR、MTBF 统计</td><td><code>equipment_id</code> (int)</td></tr><tr><td></td><td><code>get_failure_distribution</code></td><td>按设备类型统计故障分布</td><td><code>equipment_type_id</code> (int)</td></tr><tr><td></td><td><code>get_repair_costs</code></td><td>工单累计维修成本（人工+备件）统计</td><td><code>equipment_id</code> (int)</td></tr><tr><td></td><td><code>get_cost_analysis</code></td><td>与 <code>get_repair_costs</code> 等价（兼容旧名）</td><td><code>equipment_id</code> (int)</td></tr><tr><td><strong>备件与维保</strong></td><td><code>get_spare_part_inventory</code></td><td>检查指定备件在指定厂区的库存保有量与警戒状态</td><td><code>spare_part_id</code>, <code>factory_id</code></td></tr><tr><td></td><td><code>get_maintenance_compliance</code></td><td>点检保养依从性与计划执行率评估</td><td><code>equipment_id</code> (int)</td></tr><tr><td><strong>知识与手册</strong></td><td><code>search_manual_knowledge</code></td><td>检索设备技术说明书切片、排故手册与图纸知识</td><td><code>query</code> (string)</td></tr><tr><td><strong>深度分析</strong></td><td><code>sql_data_analyst</code></td><td>安全只读 SQL 引擎，用于跨表宏观多维数据洞察</td><td><code>sql_query</code> (string)</td></tr></tbody></table></div>
+<p>完整参数、Scope 与返回说明见 <a href="api.html#12-agent-工具mcp-ready">API 参考 §12</a>。</p>
+<hr>
+<h2 id="二获取访问令牌-api-密钥-pat"><a class="anchor" href="#二获取访问令牌-api-密钥-pat" aria-hidden="true">#</a>二、获取访问令牌 (API 密钥 / PAT)</h2>
+<p>EAM-Agent 提供了完整的个人访问令牌（Personal Access Token）管理能力：</p>
+<ol><li><strong>在网页端一键生成</strong>：</li></ol>
+<ul><li>登录 EAM-Agent 网页端，进入 <strong>「Agent 外部集成」→「API 密钥」</strong> 页面；</li><li>点击 <strong>「创建新密钥」</strong>，设置密钥名称、权限范围（如 <code>read:equipment</code>, <code>write:repair</code>, <code>read:knowledge</code>）及有效期（支持 30天/90天/1年/永不过期）；</li><li>系统将生成以 <code>ems_...</code> 开头的长效密钥（安全弹窗仅显示一次，支持一键复制）。</li></ul>
+<ol><li><strong>多租户权限穿透</strong>：</li></ol>
+<ul><li>密钥完全绑定生成者的企业角色与工厂归属；</li><li>车间工人生成的密钥只能检索和报修所属车间的设备，绝无法跨厂越权或篡改配置。</li></ul>
+<hr>
+<h2 id="三客户端接入配置支持两种模式"><a class="anchor" href="#三客户端接入配置支持两种模式" aria-hidden="true">#</a>三、客户端接入配置（支持两种模式）</h2>
+<h3 id="模式一本地-stdio-桥接模式推荐用于-claude-desktop-本地命令行"><a class="anchor" href="#模式一本地-stdio-桥接模式推荐用于-claude-desktop-本地命令行" aria-hidden="true">#</a>模式一：本地 stdio 桥接模式（推荐用于 Claude Desktop / 本地命令行）</h3>
+<p>编译出的 <code>eam-mcp</code> 是单个静态二进制，无需在宿主机器安装任何额外语言运行时：</p>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>make mcp-build          # 产物：bin/eam-mcp</code></pre></div>
+<p>编辑 Claude Desktop 配置文件：</p>
+<ul><li><strong>macOS</strong>: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li><li><strong>Windows</strong>: <code>%APPDATA%\Claude\claude_desktop_config.json</code></li></ul>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;eam-agent&quot;: {
+      &quot;command&quot;: &quot;/path/to/EAM-Agent/bin/eam-mcp&quot;,
+      &quot;env&quot;: {
+        &quot;EAM_BASE_URL&quot;: &quot;https://&lt;your-eam-domain&gt;&quot;,
+        &quot;EAM_TOKEN&quot;: &quot;ems_xxxxxxxxxxxxxxxxxxxxxx&quot;
+      }
+    }
+  }
+}</code></pre></div>
+<hr>
+<h3 id="模式二原生云端-sse-直连模式推荐用于-cursor-web-无需本地二进制"><a class="anchor" href="#模式二原生云端-sse-直连模式推荐用于-cursor-web-无需本地二进制" aria-hidden="true">#</a>模式二：原生云端 SSE 直连模式（推荐用于 Cursor / Web / 无需本地二进制）</h3>
+<p>EAM-Agent 后端已原生内置 MCP SSE 端点：</p>
+<ul><li><strong>SSE 接入地址</strong>：<code>https://&lt;your-eam-domain&gt;/api/v1/mcp/sse</code></li><li><strong>认证方式</strong>：在请求头传入 <code>Authorization: Bearer ems_xxxxxxxxxxxxxxxxxxxxxx</code></li></ul>
+<p>在 Cursor 等客户端的 MCP 设置中配置该 URL 与 Token 即可立即唤醒。</p>
+<hr>
+<h2 id="四自然语言交互示例"><a class="anchor" href="#四自然语言交互示例" aria-hidden="true">#</a>四、自然语言交互示例</h2>
+<p>在支持 MCP 的对话窗口中，直接输入自然语言即可触发工具调用：</p>
+<ul><li><strong>查设备台账</strong>：<em>“帮我检索一下涂布车间名称包含‘曝光机’的设备，查看运行状态。”</em></li><li><strong>看健康与寿命</strong>：<em>“调出设备 ID 为 1002 的健康诊断报告和剩余寿命预测。”</em></li><li><strong>查手册与对策</strong>：<em>“报错代码 E-301 代表什么故障？调出说明书排故对策。”</em></li><li><strong>自然语言一键报修</strong>：<em>“1002 号曝光机导轨出现剧烈异响并卡顿，立刻提交紧急报修工单。”</em></li><li><strong>流转更新维修记录</strong>：<em>“在 9005 号工单记录排故过程：已清洗导轨并补充润滑油，正在试机。”</em></li><li><strong>结案关闭工单</strong>：<em>“9005 号工单排故完毕，原因为导轨积尘严重，目前试机正常，关闭工单。”</em></li></ul>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/MCP_GUIDE.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

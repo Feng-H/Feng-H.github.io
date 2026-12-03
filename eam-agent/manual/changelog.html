@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>变更日志 · EAM-Agent 在线手册</title>
+<meta name="description" content="Changelog · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="active" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="active" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#130-2026-12-03">[1.3.0] - 2026-12-03</a><a class="lvl-3" href="#added">Added</a><a class="lvl-3" href="#security-reliability">Security &amp; Reliability</a><a class="lvl-2" href="#123-2026-11-30">[1.2.3] - 2026-11-30</a><a class="lvl-3" href="#added-1">Added</a><a class="lvl-2" href="#122-2026-11-30">[1.2.2] - 2026-11-30</a><a class="lvl-3" href="#fixed">Fixed</a><a class="lvl-3" href="#docs">Docs</a><a class="lvl-2" href="#121-2026-11-30">[1.2.1] - 2026-11-30</a><a class="lvl-3" href="#added-2">Added</a><a class="lvl-3" href="#docs-1">Docs</a><a class="lvl-2" href="#120-2026-11-30">[1.2.0] - 2026-11-30</a><a class="lvl-3" href="#added-3">Added</a><a class="lvl-3" href="#changed">Changed</a><a class="lvl-3" href="#fixed-1">Fixed</a><a class="lvl-3" href="#security">Security</a><a class="lvl-2" href="#110-2026-05-06">[1.1.0] - 2026-05-06</a><a class="lvl-3" href="#-visual-design-update">🎨 Visual Design Update</a><a class="lvl-2" href="#100-2026-04-30">[1.0.0] - 2026-04-30</a><a class="lvl-3" href="#-milestone-initial-release">🚀 Milestone: Initial Release</a><a class="lvl-3" href="#added-4">Added</a><a class="lvl-3" href="#fixed-2">Fixed</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：CHANGELOG.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="changelog"><a class="anchor" href="#changelog" aria-hidden="true">#</a>Changelog</h1>
+<p>All notable changes to EAM-Agent are documented here.</p>
+<h2 id="130-2026-12-03"><a class="anchor" href="#130-2026-12-03" aria-hidden="true">#</a>[1.3.0] - 2026-12-03</h2>
+<h3 id="added"><a class="anchor" href="#added" aria-hidden="true">#</a>Added</h3>
+<ul><li><strong>Equipment orthogonal lifecycle (<code>PR #38</code>, <code>PR #40</code>)</strong>: separated <code>Equipment.LifecyclePhase</code> (<code>commissioning</code>, <code>in_service</code>, <code>mothballed</code>, <code>scrapped</code>) from operational <code>Status</code>, added lifecycle approval orders (acceptance/transfer/mothball/unseal/scrap), dual-state cards in floor-plan <code>/layout</code>, and the PC lifecycle approval tab.</li><li><strong>Repair auto-dispatch &amp; SLA escalation (<code>PR #38</code>, <code>PR #39</code>)</strong>: factory-level <code>auto_assign_enabled</code> switch, load-balanced <code>AutoAssign</code>, per-priority response/repair SLA deadlines, periodic SLA escalation notifications, and countdown/overdue indicators in repair order views.</li><li><strong>Human-in-the-loop Agent proposals &amp; unified notifications (<code>PR #38</code>, <code>PR #39</code>)</strong>: persistent <code>AgentProposal</code> workflow with confirm/reject desk inside <code>/agent/assistant</code>, unified in-app <code>Notification</code> service, PC bell drawer, and H5 <code>/h5/notifications</code> center.</li><li><strong>Spare-part supply chain &amp; maintenance consumption (<code>PR #38</code>, <code>PR #40</code>)</strong>: spare-part requisitions (<code>draft</code> → <code>pending_approval</code> → <code>ordered</code> → <code>received</code>), two-step cross-factory transfers (<code>shipped</code> → <code>received</code>), and transactional <code>spare_parts[]</code> deduction on <code>POST /maintenance/complete</code>.</li></ul>
+<h3 id="security-reliability"><a class="anchor" href="#security-reliability" aria-hidden="true">#</a>Security &amp; Reliability</h3>
+<ul><li>Hardened factory-level <code>authz</code> across equipment, repair, analytics, knowledge, and user endpoints; unified webhook signing with <code>HMAC-SHA256</code> (<code>X-EAM-Signature</code>) and real <code>event_type</code> filtering.</li><li>Migrated CI to native GitHub Actions runners (<code>.github/workflows/ci.yml</code>) with PostgreSQL 15 service and container smoke verification.</li></ul>
+<h2 id="123-2026-11-30"><a class="anchor" href="#123-2026-11-30" aria-hidden="true">#</a>[1.2.3] - 2026-11-30</h2>
+<h3 id="added-1"><a class="anchor" href="#added-1" aria-hidden="true">#</a>Added</h3>
+<ul><li>Workshop floor-plan board (<code>/layout</code>): equipment placement by workshop with live status colours, filter by factory, detail popover, and drag-to-reposition saved as <code>position_x</code>/<code>position_y</code> (admin/engineer).</li><li>Excavator demo positions for all 35 production-line devices.</li></ul>
+<h2 id="122-2026-11-30"><a class="anchor" href="#122-2026-11-30" aria-hidden="true">#</a>[1.2.2] - 2026-11-30</h2>
+<h3 id="fixed"><a class="anchor" href="#fixed" aria-hidden="true">#</a>Fixed</h3>
+<ul><li>Agent knowledge/skill endpoints rejected everyone except <code>admin</code> because they checked a non-existent <code>manager</code> role; they now accept <code>supervisor</code>.</li><li>H5 repair execution page read <code>route.params.orderId</code> while the task page passes <code>?orderId=</code>; it now accepts both, so the reporter can open and confirm an order on mobile.</li><li>Repair order list showed the audit action for <code>testing</code> orders; backend rejected the jump with a 500. The button now appears only for <code>confirmed</code>.</li><li>Frontend upload limit raised from 10 MB to 50 MB for PDF manuals.</li><li>Removed the 42 MB checked-in <code>backend/ems-api</code> binary; builds output to <code>bin/</code>.</li></ul>
+<h3 id="docs"><a class="anchor" href="#docs" aria-hidden="true">#</a>Docs</h3>
+<ul><li><code>KNOWN_ISSUES.md</code> now separates remaining limitations from fixed items.</li></ul>
+<h2 id="121-2026-11-30"><a class="anchor" href="#121-2026-11-30" aria-hidden="true">#</a>[1.2.1] - 2026-11-30</h2>
+<h3 id="added-2"><a class="anchor" href="#added-2" aria-hidden="true">#</a>Added</h3>
+<ul><li><strong>Analytics cache</strong>: successful statistics GETs are cached in Redis for 30 seconds, keyed by endpoint, resolved factory scope, non-factory query parameters and a time bucket. Errors are never cached; Redis failures fall back to the database. <code>X-Analytics-Cache</code> reports HIT/MISS. Measured on the demo box: dashboard p50 180ms → 8ms on a cache hit.</li></ul>
+<h3 id="docs-1"><a class="anchor" href="#docs-1" aria-hidden="true">#</a>Docs</h3>
+<ul><li>API reference and operation manual now state the 30-second freshness window.</li></ul>
+<h2 id="120-2026-11-30"><a class="anchor" href="#120-2026-11-30" aria-hidden="true">#</a>[1.2.0] - 2026-11-30</h2>
+<p>Architecture consolidation release: one storage path, one authorization entry, one workflow owner, one MCP protocol owner, and documentation that matches the code.</p>
+<h3 id="added-3"><a class="anchor" href="#added-3" aria-hidden="true">#</a>Added</h3>
+<ul><li><strong>Repair workflow module</strong> (<code>internal/repairflow</code>): the seven states and their legal transitions now live in one place. Guards, timestamps, logs and equipment status are derived from the transition, so no handler or agent tool can skip a state.</li><li><strong>Multi-factory authorization</strong> (<code>internal/authz</code>): one scope type resolves a user's accessible factories for lists, analytics and agent tools.</li><li><strong>Multi-factory analytics</strong>: dashboards and rankings accept a set of factories, not just one.</li><li><strong>Equipment type update/delete</strong> endpoints.</li><li><strong>Statistics indexes</strong> for the queries the dashboards actually run.</li><li><strong>MCP dispatcher</strong> (<code>internal/mcpdispatch</code>): a single JSON-RPC/MCP implementation shared by stdio (<code>cmd/eam-mcp</code>) and SSE, with protocol tests.</li><li><strong>Frontend workflow vocabulary</strong> (<code>api/workflow.ts</code>) and a shared action composable (<code>useRepairActions</code>), so PC and H5 cannot drift on states or operation order.</li><li><strong>Documentation set</strong>: operation manual, deployment/operations guide, API reference, and a documentation index.</li></ul>
+<h3 id="changed"><a class="anchor" href="#changed" aria-hidden="true">#</a>Changed</h3>
+<ul><li><strong>PostgreSQL is the only storage mode.</strong> <code>pkg/memory</code>, the parallel memory route tree and 33 <code>Storage.Mode</code> branches were removed. <code>EMS_STORAGE_MODE</code> is no longer read; a non-<code>database</code> value logs a warning and is ignored.</li><li><strong>Tests run against a real PostgreSQL</strong> (<code>internal/testdb</code>), one schema per test process, with truncation around each test. Failures are never skipped.</li><li><strong>Agent service split</strong> from a 1,609-line <code>agent.go</code> into responsibility-scoped files (largest 381 lines), with no behavior change.</li><li><strong>CI replaced</strong> CNB and the snapshot-based e2e job with a single Insta box pipeline that tests the commit under review.</li><li><strong>Transport toast</strong> follows the active UI kit instead of rendering Element Plus toasts on H5.</li><li><strong>Docs restructured</strong>: stale phase plans, old deployment notes, review reports and the v0.2 progress file were removed; current guides live in <code>docs/</code>.</li></ul>
+<h3 id="fixed-1"><a class="anchor" href="#fixed-1" aria-hidden="true">#</a>Fixed</h3>
+<ul><li>Text-to-SQL tool could read rows outside the caller's factory scope.</li><li>Agent tool execution could panic when the database handle was nil.</li><li>Analytics endpoints did not enforce factory permission on all paths.</li><li>H5 task list showed &quot;completed&quot;/&quot;rejected&quot; states the backend never had, so audited/closed orders rendered raw English.</li><li>CI could report green while testing a stale snapshot rather than the pushed commit.</li><li>Documentation: seeded accounts also require a password change on first login (model column default); the demo recipe now clears that flag for the public account.</li></ul>
+<h3 id="security"><a class="anchor" href="#security" aria-hidden="true">#</a>Security</h3>
+<ul><li>API keys stored as SHA-256 hashes with per-key scopes, expiry and minute-level rate limiting.</li><li>Agent conclusions carry traceable evidence; factory isolation is enforced in the policy layer and in SQL analysis.</li></ul>
+<h2 id="110-2026-05-06"><a class="anchor" href="#110-2026-05-06" aria-hidden="true">#</a>[1.1.0] - 2026-05-06</h2>
+<h3 id="-visual-design-update"><a class="anchor" href="#-visual-design-update" aria-hidden="true">#</a>🎨 Visual Design Update</h3>
+<ul><li><strong>New Brand Identity</strong>: Transitioned from dull terracotta to vibrant orange (#E8753A).</li><li><strong>Login Experience</strong>: Completely redesigned login page with improved layout, typography, and depth effects.</li><li><strong>UI Enhancements</strong>:</li><li>Brighter primary brand color across the entire system.</li><li>Improved card shadows and elevation for better visual hierarchy.</li><li>Refined input focus states and button styling.</li><li>Cleaned up background effects for a more modern look.</li></ul>
+<h2 id="100-2026-04-30"><a class="anchor" href="#100-2026-04-30" aria-hidden="true">#</a>[1.0.0] - 2026-04-30</h2>
+<h3 id="-milestone-initial-release"><a class="anchor" href="#-milestone-initial-release" aria-hidden="true">#</a>🚀 Milestone: Initial Release</h3>
+<p>This is the first stable release of the EMS Equipment Management System.</p>
+<h3 id="added-4"><a class="anchor" href="#added-4" aria-hidden="true">#</a>Added</h3>
+<ul><li><strong>Equipment Management</strong>: Full lifecycle tracking, category management, and workshop/factory organization.</li><li><strong>QR Code Support</strong>: Real-time generation and download of equipment QR codes (scans as equipment ID).</li><li><strong>Core Operations</strong>: Inspection, Maintenance plans, Repair ticketing, and Spare parts inventory.</li><li><strong>AI Agent Integration</strong>: Intelligent maintenance recommendations, failure analysis, and multi-bot Feishu (Lark) integration.</li><li><strong>Analytics</strong>: MTTR/MTBF tracking and failure trend analysis.</li><li><strong>Security</strong>: JWT authentication with role-based access control (Admin/Engineer/Operator/Maintenance).</li><li><strong>Deployment</strong>: Comprehensive Docker Compose setup with Nginx reverse proxy.</li></ul>
+<h3 id="fixed-2"><a class="anchor" href="#fixed-2" aria-hidden="true">#</a>Fixed</h3>
+<ul><li>Backend route definitions and corrupted setup functions.</li><li>Frontend variable redeclaration in Equipment list view.</li><li>Feishu Webhook verification sequencing instructions.</li></ul>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/CHANGELOG.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

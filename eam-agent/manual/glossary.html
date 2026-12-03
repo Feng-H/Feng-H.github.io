@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>领域术语表 · EAM-Agent 在线手册</title>
+<meta name="description" content="GLOSSARY · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="active" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#organisation">Organisation</a><a class="lvl-2" href="#assets">Assets</a><a class="lvl-2" href="#work">Work</a><a class="lvl-2" href="#agent-platform">Agent platform</a><a class="lvl-2" href="#roles">Roles</a><a class="lvl-2" href="#architecture-vocabulary">Architecture vocabulary</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：GLOSSARY.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="glossary"><a class="anchor" href="#glossary" aria-hidden="true">#</a>GLOSSARY</h1>
+<p>Domain language for the EMS / EAM-Agent codebase. Use these words in code, commit messages, tickets and review notes — one term per concept, no synonyms. Maintained alongside the code (see the <code>domain-modeling</code> skill).</p>
+<h2 id="organisation"><a class="anchor" href="#organisation" aria-hidden="true">#</a>Organisation</h2>
+<p><strong>Base</strong> (基地) — the top of the organisation tree. A group-level site. <em>Not</em> &quot;site&quot;, &quot;region&quot;, &quot;org&quot;.</p>
+<p><strong>Factory</strong> (工厂) — one plant under a Base. The unit data isolation is scoped to: a user with a factory sees that factory's equipment and work, nothing else. <em>Not</em> &quot;plant&quot;, &quot;tenant&quot;, &quot;workspace&quot;.</p>
+<p><strong>Workshop</strong> (车间) — a production area under a Factory. Equipment lives in a Workshop, which is how it acquires a factory.</p>
+<p><strong>Demo factory</strong> (演示工厂) — the seeded Factory that the public demo shows. It is a normal factory in the production schema, isolated by the same factory scope as any other; there is no demo <em>mode</em>. Demo accounts (<code>demo_supervisor</code>, <code>operator_*</code>, <code>maint_*</code>, <code>eng_*</code>) are bound to it and cannot see outside it.</p>
+<h2 id="assets"><a class="anchor" href="#assets" aria-hidden="true">#</a>Assets</h2>
+<p><strong>Equipment</strong> (设备) — one physical machine. Carries a QR code, an <strong>Equipment type</strong>, a <strong>Workshop</strong>, financial fields (purchase price, scrap value, hourly loss, service life), a <strong>Lifecycle phase</strong>, and an <strong>Operational status</strong>.</p>
+<p><strong>Lifecycle phase</strong> (生命周期阶段) — where an <strong>Equipment</strong> sits in its asset life: <code>commissioning</code> → <code>in_service</code> ↔ <code>mothballed</code> → <code>scrapped</code>. <em>Not</em> &quot;operational status&quot; or &quot;running status&quot;.</p>
+<p><strong>Operational status</strong> (运行状态) — real-time working state of an <code>in_service</code> <strong>Equipment</strong> (<code>running</code>, <code>fault</code>, <code>under_repair</code>, <code>under_maintenance</code>). Orthogonal to <strong>Lifecycle phase</strong>; a <code>mothballed</code> or <code>scrapped</code> machine cannot enter <code>under_repair</code> or receive <strong>Inspection</strong> tasks.</p>
+<p><strong>Equipment type</strong> (设备类型) — a category of equipment. A type that still owns equipment cannot be deleted.</p>
+<p><strong>RUL</strong> — remaining useful life, in days, derived from MTBF and failure history.</p>
+<p><strong>TCO</strong> — total cost of ownership: repair cost + downtime loss + depreciation.</p>
+<p><strong>Sub-health</strong> — a machine that is technically running but showing pre-failure symptoms (micro-stops, drifting MTTR, ineffective maintenance).</p>
+<h2 id="work"><a class="anchor" href="#work" aria-hidden="true">#</a>Work</h2>
+<p><strong>Inspection</strong> (点检) — a scheduled check of an equipment item against a template. An NG result automatically opens a repair order.</p>
+<p><strong>Repair order</strong> (维修工单) — a fault report and its resolution, moving through seven states:</p>
+<div class="code-wrap"><pre><code>pending → assigned → in_progress → testing → confirmed → audited → closed</code></pre></div>
+<p>Each transition has its own guard and side effects (equipment status, logs, cost detail). Nothing may write a repair status without going through the states in order.</p>
+<p><strong>Maintenance</strong> (保养) — preventive work in two levels: Level 1 by operators, Level 2 by maintenance workers. Derived from a plan, executed as a task.</p>
+<p><strong>Spare part</strong> (备件) — stock consumed by <strong>Repair order</strong> and <strong>Maintenance</strong> tasks, tracked per <strong>Factory</strong> inventory with a safety-stock threshold.</p>
+<p><strong>Spare part requisition</strong> (备件申购单) — a replenishment request triggered manually or by low-stock alert (<code>draft</code> → <code>pending_approval</code> → <code>ordered</code> → <code>received</code>) that writes inventory transactions on receipt. <em>Not</em> &quot;purchase order&quot; or &quot;ERP procurement&quot;.</p>
+<p><strong>SLA escalation</strong> (超时升级) — automatic notification escalation to an <strong>Engineer</strong> and then a <strong>Supervisor</strong> when a <strong>Repair order</strong> breaches its priority-based response or resolution time limit.</p>
+<p><strong>Notification</strong> (站内通知) — a persisted in-app alert with unread state and deep link, emitted alongside Lark/Webhook dispatches for assignments, <strong>SLA escalation</strong>, low stock, and <strong>Agent proposal</strong> confirmations.</p>
+<p><strong>Knowledge article</strong> (知识库) — a curated fault→cause→solution record. An audited repair can be converted into one.</p>
+<h2 id="agent-platform"><a class="anchor" href="#agent-platform" aria-hidden="true">#</a>Agent platform</h2>
+<p><strong>Tool</strong> — an operation exposed to external agents over MCP-compatible discovery (<code>GET /agent/tools</code>) and execution (<code>POST /agent/tools/call</code>). Declared with a JSON Schema and a required scope.</p>
+<p><strong>Scope</strong> — the permission a tool call needs, and the factory/workshop boundary the policy service enforces on it.</p>
+<p><strong>Evidence</strong> — a traceable record backing an agent conclusion (a repair order, a manual chunk, a knowledge article). Agent output without evidence is invalid.</p>
+<p><strong>Manual chunk</strong> — a slice of an uploaded PDF manual, retrieved in the same hybrid ranking as <strong>Knowledge article</strong>, weighted lower (0.8 vs 1.0).</p>
+<p><strong>Agent proposal</strong> (Agent 提案) — a persisted, human-in-the-loop action draft created when a write-capable <strong>Tool</strong> proposes a state change; executed against domain services only after an authorized user confirms within their <strong>Scope</strong>. <em>Not</em> &quot;auto-execution&quot; or &quot;unconfirmed write&quot;.</p>
+<h2 id="roles"><a class="anchor" href="#roles" aria-hidden="true">#</a>Roles</h2>
+<p>Five levels, ascending: <code>operator</code> (1) &lt; <code>maintenance</code> (2) &lt; <code>engineer</code> (3) &lt; <code>supervisor</code> (4) &lt; <code>admin</code> (5). Highest wins; <code>admin</code> sees every factory, everyone else is bounded by their factory.</p>
+<h2 id="architecture-vocabulary"><a class="anchor" href="#architecture-vocabulary" aria-hidden="true">#</a>Architecture vocabulary</h2>
+<p>Architecture discussions use the <code>codebase-design</code> skill's terms: <strong>module</strong>, <strong>interface</strong>, <strong>implementation</strong>, <strong>depth</strong>, <strong>seam</strong>, <strong>adapter</strong>, <strong>leverage</strong>, <strong>locality</strong>. Do not substitute &quot;component&quot;, &quot;service&quot;, &quot;API&quot; or &quot;boundary&quot; for these.</p>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/GLOSSARY.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

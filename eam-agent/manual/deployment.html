@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部署与运维 · EAM-Agent 在线手册</title>
+<meta name="description" content="部署与运维手册 · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="active" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="active" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#1-架构与端口">1. 架构与端口</a><a class="lvl-2" href="#2-前置条件">2. 前置条件</a><a class="lvl-2" href="#3-首次部署docker-compose">3. 首次部署（Docker Compose）</a><a class="lvl-2" href="#4-环境变量">4. 环境变量</a><a class="lvl-3" href="#41-部署与端口">4.1 部署与端口</a><a class="lvl-3" href="#42-数据库与认证">4.2 数据库与认证</a><a class="lvl-3" href="#43-应用与-llm">4.3 应用与 LLM</a><a class="lvl-2" href="#5-反向代理与-https">5. 反向代理与 HTTPS</a><a class="lvl-2" href="#6-本地开发">6. 本地开发</a><a class="lvl-3" href="#61-依赖">6.1 依赖</a><a class="lvl-3" href="#62-方式一脚本">6.2 方式一：脚本</a><a class="lvl-3" href="#63-方式二手动">6.3 方式二：手动</a><a class="lvl-3" href="#64-测试">6.4 测试</a><a class="lvl-2" href="#7-数据备份与恢复">7. 数据备份与恢复</a><a class="lvl-3" href="#71-备份">7.1 备份</a><a class="lvl-3" href="#72-恢复">7.2 恢复</a><a class="lvl-3" href="#73-重置会清空数据">7.3 重置（会清空数据）</a><a class="lvl-2" href="#8-升级">8. 升级</a><a class="lvl-2" href="#9-监控与排障">9. 监控与排障</a><a class="lvl-3" href="#91-健康检查">9.1 健康检查</a><a class="lvl-3" href="#92-日志">9.2 日志</a><a class="lvl-3" href="#93-常见故障">9.3 常见故障</a><a class="lvl-3" href="#94-进入数据库">9.4 进入数据库</a><a class="lvl-2" href="#10-安全基线">10. 安全基线</a><a class="lvl-2" href="#11-演示环境内部">11. 演示环境（内部）</a><a class="lvl-2" href="#12-发布检查清单">12. 发布检查清单</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：docs/DEPLOYMENT.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="部署与运维手册"><a class="anchor" href="#部署与运维手册" aria-hidden="true">#</a>部署与运维手册</h1>
+<blockquote><p>适用版本：v1.2（2026-11）</p><p>读者：实施工程师、运维、SRE</p><p>相关：<a href="index.html">系统操作手册</a> · <a href="api.html">API 参考</a> · <a href="mcp.html">MCP 接入</a></p></blockquote>
+<hr>
+<h2 id="1-架构与端口"><a class="anchor" href="#1-架构与端口" aria-hidden="true">#</a>1. 架构与端口</h2>
+<div class="code-wrap"><pre><code>浏览器 / 手机 / 外部 Agent
+          │
+          ▼
+   frontend (Nginx :80)  ── 静态 SPA + /api 反向代理
+          │  /api/
+          ▼
+   backend (Go :8080)  ── Gin + GORM + JWT
+        │        │
+        ▼        ▼
+   postgres   redis
+   :5432      :6379</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>服务</th><th>镜像</th><th>容器内端口</th><th>宿主机默认</th><th>说明</th></tr></thead><tbody><tr><td>postgres</td><td><code>postgres:15-alpine</code></td><td>5432</td><td>不暴露（仅内网）</td><td>唯一数据源</td></tr><tr><td>redis</td><td><code>redis:7-alpine</code></td><td>6379</td><td>不暴露（仅内网）</td><td>缓存/会话辅助</td></tr><tr><td>backend</td><td>本地构建 <code>backend/Dockerfile</code></td><td>8080</td><td><code>127.0.0.1:9000</code></td><td>API、Swagger、MCP</td></tr><tr><td>frontend</td><td>本地构建 <code>frontend/Dockerfile</code></td><td>80</td><td><code>127.0.0.1:3000</code></td><td>SPA + 代理</td></tr></tbody></table></div>
+<blockquote><p>默认只绑 <code>127.0.0.1</code>，由宿主机 Nginx 统一对外；直接对公网暴露时把 <code>EMS_BIND_HOST</code> 改成 <code>0.0.0.0</code>，并自行加 HTTPS。</p></blockquote>
+<p><strong>单一存储模式</strong>：自 T03 起只有 PostgreSQL 一条路径，<code>EMS_STORAGE_MODE=memory</code> 已删除。设了非 <code>database</code> 值只会在启动日志里警告并被忽略。</p>
+<hr>
+<h2 id="2-前置条件"><a class="anchor" href="#2-前置条件" aria-hidden="true">#</a>2. 前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>最低</th><th>推荐</th></tr></thead><tbody><tr><td>Docker</td><td>24+</td><td>最新稳定版</td></tr><tr><td>Docker Compose</td><td>v2 插件</td><td>最新</td></tr><tr><td>内存</td><td>4 GB</td><td>8 GB（含构建）</td></tr><tr><td>磁盘</td><td>20 GB</td><td>50 GB（上传手册与备份）</td></tr><tr><td>域名</td><td>可选</td><td>生产必须，用于飞书回调与二维码</td></tr></tbody></table></div>
+<p>端口：宿主机需要 <code>3000</code>（前端）与 <code>9000</code>（后端，可选，仅供调试）。数据库与 Redis 不需要对外。</p>
+<hr>
+<h2 id="3-首次部署docker-compose"><a class="anchor" href="#3-首次部署docker-compose" aria-hidden="true">#</a>3. 首次部署（Docker Compose）</h2>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>git clone https://github.com/Feng-H/EAM-Agent.git
+cd EAM-Agent
+
+cp .env.example .env
+# 必改：数据库密码、JWT 密钥
+sed -i &quot;s/^EMS_DATABASE_PASSWORD=.*/EMS_DATABASE_PASSWORD=$(openssl rand -hex 16)/&quot; .env
+echo &quot;EMS_JWT_SECRET=$(openssl rand -hex 32)&quot; &gt;&gt; .env
+# 按需：LLM、域名
+vi .env
+
+docker compose up -d --build
+docker compose ps</code></pre></div>
+<p>首次启动后端会：</p>
+<ol><li>连接 PostgreSQL；</li><li><code>AutoMigrate</code> 建全部表（30+ 实体）；</li><li>执行种子数据：组织、账号、设备类型、备件、100 台设备、15 天以上历史；</li><li>开始监听。</li></ol>
+<p>验证：</p>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>curl -i http://127.0.0.1:3000/health          # 200 healthy
+curl -i http://127.0.0.1:3000/api/v1/auth/login -X POST \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;username&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;admin123&quot;}'   # 200 + token</code></pre></div>
+<p>浏览器打开 <code>http://&lt;服务器IP&gt;:3000</code>，用 <code>admin / admin123</code> 登录，<strong>立刻改密</strong>。</p>
+<blockquote><p>种子数据只在业务表为空（设备 &lt; 100 台）时写入；重复启动不会重复生成。</p></blockquote>
+<hr>
+<h2 id="4-环境变量"><a class="anchor" href="#4-环境变量" aria-hidden="true">#</a>4. 环境变量</h2>
+<p>全部变量以 <code>EMS_</code> 为前缀，<code>.env</code> 由 compose 注入。完整模板见 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/.env.example" target="_blank" rel="noopener">.env.example</a>。</p>
+<h3 id="41-部署与端口"><a class="anchor" href="#41-部署与端口" aria-hidden="true">#</a>4.1 部署与端口</h3>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>EMS_BIND_HOST</code></td><td><code>127.0.0.1</code></td><td>端口绑定地址</td></tr><tr><td><code>EMS_FRONTEND_PORT</code></td><td><code>3000</code></td><td>前端宿主机端口</td></tr><tr><td><code>EMS_BACKEND_PORT</code></td><td><code>9000</code></td><td>后端宿主机端口</td></tr><tr><td><code>EMS_POSTGRES_PORT</code></td><td><code>5432</code></td><td>仅本地调试时取消 compose 注释</td></tr><tr><td><code>EMS_REDIS_PORT</code></td><td><code>6379</code></td><td>同上</td></tr></tbody></table></div>
+<h3 id="42-数据库与认证"><a class="anchor" href="#42-数据库与认证" aria-hidden="true">#</a>4.2 数据库与认证</h3>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>EMS_DATABASE_HOST</code></td><td>compose 里 <code>postgres</code></td><td>数据库主机</td></tr><tr><td><code>EMS_DATABASE_PORT</code></td><td><code>5432</code></td><td></td></tr><tr><td><code>EMS_DATABASE_USER</code></td><td><code>ems</code></td><td></td></tr><tr><td><code>EMS_DATABASE_PASSWORD</code></td><td><code>changeme</code></td><td><strong>必须改</strong></td></tr><tr><td><code>EMS_DATABASE_NAME</code></td><td><code>ems_db</code></td><td></td></tr><tr><td><code>EMS_REDIS_HOST</code></td><td>compose 里 <code>redis</code></td><td></td></tr><tr><td><code>EMS_REDIS_PASSWORD</code></td><td>空</td><td></td></tr><tr><td><code>EMS_JWT_SECRET</code></td><td>空</td><td><strong>必须设置</strong>，否则 Token 不可信</td></tr></tbody></table></div>
+<h3 id="43-应用与-llm"><a class="anchor" href="#43-应用与-llm" aria-hidden="true">#</a>4.3 应用与 LLM</h3>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>EMS_SERVER_MODE</code></td><td>compose 里 <code>release</code></td><td><code>debug</code> / <code>release</code></td></tr><tr><td><code>EMS_DOMAIN</code></td><td><code>ems.example.com</code></td><td>对外域名</td></tr><tr><td><code>EMS_APP_BASE_URL</code></td><td><code>https://${EMS_DOMAIN}</code></td><td>应用地址</td></tr><tr><td><code>EMS_APP_QR_CODE_BASE_URL</code></td><td><code>https://${EMS_DOMAIN}/equipment/</code></td><td>二维码跳转前缀</td></tr><tr><td><code>EMS_LLM_PROVIDER</code></td><td><code>openai</code></td><td>OpenAI 兼容</td></tr><tr><td><code>EMS_LLM_BASE_URL</code></td><td>SiliconFlow</td><td></td></tr><tr><td><code>EMS_LLM_API_KEY</code></td><td>空</td><td>空则 AI 进入规则模式</td></tr><tr><td><code>EMS_LLM_MODEL</code></td><td><code>deepseek-ai/DeepSeek-V3</code></td><td></td></tr><tr><td><code>EMS_LARK_APP_ID</code> / <code>EMS_LARK_APP_SECRET</code></td><td>空</td><td>也可在页面按用户配置</td></tr></tbody></table></div>
+<blockquote><p>修改 <code>.env</code> 后需要 <code>docker compose up -d</code> 让容器重建环境变量；<code>restart</code> 不一定生效。</p></blockquote>
+<hr>
+<h2 id="5-反向代理与-https"><a class="anchor" href="#5-反向代理与-https" aria-hidden="true">#</a>5. 反向代理与 HTTPS</h2>
+<p>宿主机 Nginx（或 1Panel/NPM）反代到 <code>127.0.0.1:3000</code> 即可，前端容器里的 Nginx 已经处理：</p>
+<ul><li>SPA history 路由回退；</li><li><code>/api/</code> 代理到后端（含 30s 超时）；</li><li>登录接口单独限流（5 次/分，burst 3）；</li><li>通用接口 10 r/s；</li><li>静态资源 1 年缓存，<code>index.html</code> 不缓存；</li><li>请求体上限 <strong>50 MB</strong>（影响 PDF 手册上传）；外层反向代理若限制更小需同步调大。</li></ul>
+<p>示例：</p>
+<div class="code-wrap"><span class="code-lang">nginx</span><pre><code>server {
+    listen 443 ssl http2;
+    server_name ems.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/ems.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ems.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+
+    client_max_body_size 20m;   # 需要上传更大手册时调大
+}</code></pre></div>
+<p>换域名后必须同步：<code>EMS_DOMAIN</code>、<code>EMS_APP_BASE_URL</code>、<code>EMS_APP_QR_CODE_BASE_URL</code>，否则已打印的二维码与新生成的二维码会指向旧地址。</p>
+<hr>
+<h2 id="6-本地开发"><a class="anchor" href="#6-本地开发" aria-hidden="true">#</a>6. 本地开发</h2>
+<h3 id="61-依赖"><a class="anchor" href="#61-依赖" aria-hidden="true">#</a>6.1 依赖</h3>
+<ul><li>Go <strong>1.24+</strong>（<code>backend/go.mod</code> 声明 <code>go 1.24.1</code>）</li><li>Node <strong>20+</strong>（建议 22，前端用 Vite 7）</li><li>PostgreSQL 15、Redis 7（可用 Docker 起）</li></ul>
+<h3 id="62-方式一脚本"><a class="anchor" href="#62-方式一脚本" aria-hidden="true">#</a>6.2 方式一：脚本</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>./start-dev.sh     # 起 PG/Redis 容器，再本地跑 go run + npm run dev
+./stop-dev.sh      # 停掉</code></pre></div>
+<ul><li>前端：<code>http://localhost:5173</code></li><li>后端：<code>http://localhost:8080</code></li><li>日志：<code>/tmp/ems-backend.log</code>、<code>/tmp/ems-frontend.log</code></li></ul>
+<h3 id="63-方式二手动"><a class="anchor" href="#63-方式二手动" aria-hidden="true">#</a>6.3 方式二：手动</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>docker compose up -d postgres redis
+cd backend &amp;&amp; go run main.go
+cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</code></pre></div>
+<h3 id="64-测试"><a class="anchor" href="#64-测试" aria-hidden="true">#</a>6.4 测试</h3>
+<p>后端测试 <strong>跑真库，不 mock、不跳过</strong>：</p>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>docker run -d --name ems-test-pg -p 5432:5432 \
+  -e POSTGRES_USER=ems -e POSTGRES_PASSWORD=ems123 \
+  -e POSTGRES_DB=ems_test postgres:15-alpine
+
+cd backend
+EMS_TEST_DATABASE_DSN='host=127.0.0.1 port=5432 user=ems password=ems123 dbname=ems_test sslmode=disable' \
+  go test ./...</code></pre></div>
+<p>每个测试进程用独立 schema，可以并行。前端检查：</p>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>cd frontend
+npm run build
+npx vue-tsc --noEmit      # 仓库没有 type-check 脚本，vue-tsc 等价</code></pre></div>
+<hr>
+<h2 id="7-数据备份与恢复"><a class="anchor" href="#7-数据备份与恢复" aria-hidden="true">#</a>7. 数据备份与恢复</h2>
+<h3 id="71-备份"><a class="anchor" href="#71-备份" aria-hidden="true">#</a>7.1 备份</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code># 逻辑备份（推荐，每天一次）
+docker compose exec -T postgres pg_dump -U ems -d ems_db -Fc &gt; backup_$(date +%F).dump
+
+# 上传的技术手册与日志在卷里
+docker run --rm -v eam-agent_backend_uploads:/data -v $(pwd):/backup alpine \
+  tar czf /backup/uploads_$(date +%F).tar.gz -C /data .</code></pre></div>
+<blockquote><p>卷名随 compose 项目名变化，用 <code>docker volume ls</code> 确认。</p></blockquote>
+<h3 id="72-恢复"><a class="anchor" href="#72-恢复" aria-hidden="true">#</a>7.2 恢复</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>docker compose stop backend
+docker compose exec -T postgres pg_restore -U ems -d ems_db --clean --if-exists &lt; backup_2026-11-30.dump
+docker compose start backend</code></pre></div>
+<p>恢复后确认 <code>/health</code> 与登录正常。</p>
+<h3 id="73-重置会清空数据"><a class="anchor" href="#73-重置会清空数据" aria-hidden="true">#</a>7.3 重置（会清空数据）</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>docker compose down -v
+docker compose up -d --build     # 重新建表并灌种子数据</code></pre></div>
+<hr>
+<h2 id="8-升级"><a class="anchor" href="#8-升级" aria-hidden="true">#</a>8. 升级</h2>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>git fetch origin
+git log --oneline HEAD..origin/main     # 先看变更
+git pull --ff-only
+
+docker compose up -d --build            # 重建后端与前端
+docker compose ps                       # 等 healthy
+curl -f http://127.0.0.1:3000/health</code></pre></div>
+<p>注意事项：</p>
+<ul><li>表结构由 GORM <code>AutoMigrate</code> 自动增量迁移，一般无需手工 SQL；破坏性变更以发布说明为准。</li><li>升级前先备份（第 7 章）。</li><li>后端启动是&quot;先迁移再服务&quot;，重建期间有短暂 502 属正常。</li></ul>
+<hr>
+<h2 id="9-监控与排障"><a class="anchor" href="#9-监控与排障" aria-hidden="true">#</a>9. 监控与排障</h2>
+<h3 id="91-健康检查"><a class="anchor" href="#91-健康检查" aria-hidden="true">#</a>9.1 健康检查</h3>
+<div class="table-wrap"><table><thead><tr><th>检查</th><th>地址</th></tr></thead><tbody><tr><td>前端</td><td><code>GET http://&lt;host&gt;:3000/health</code> → <code>healthy</code></td></tr><tr><td>后端</td><td><code>GET http://127.0.0.1:9000/health</code> → JSON</td></tr><tr><td>容器</td><td><code>docker compose ps</code> 的 healthy 状态</td></tr></tbody></table></div>
+<h3 id="92-日志"><a class="anchor" href="#92-日志" aria-hidden="true">#</a>9.2 日志</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>docker compose logs -f backend
+docker compose logs -f frontend
+docker compose logs --tail=200 postgres</code></pre></div>
+<p>后端日志会打印：配置加载、数据库连接、迁移、种子、以及每条请求的 trace id（排障时带上它）。</p>
+<h3 id="93-常见故障"><a class="anchor" href="#93-常见故障" aria-hidden="true">#</a>9.3 常见故障</h3>
+<div class="table-wrap"><table><thead><tr><th>现象</th><th>排查</th></tr></thead><tbody><tr><td>前端 502</td><td>后端未 healthy：<code>docker compose logs backend</code>；多为数据库没起来或密码不符</td></tr><tr><td>登录 401 且密码正确</td><td>账号未审批或被停用；或数据库被重置过</td></tr><tr><td>启动即退出 &quot;JWT secret&quot;</td><td><code>.env</code> 未设 <code>EMS_JWT_SECRET</code></td></tr><tr><td>上传 PDF 413</td><td>前端容器上限 50M；检查外层反向代理的 <code>client_max_body_size</code> 是否需要调大</td></tr><tr><td>二维码打开 404</td><td>二维码基地址与当前域名不一致，改 <code>EMS_APP_QR_CODE_BASE_URL</code></td></tr><tr><td>飞书校验失败</td><td>先在系统保存配置，再填飞书回调地址；确认公网可达</td></tr><tr><td>AI 无回复/很空</td><td>未配置 <code>EMS_LLM_API_KEY</code>，或模型名/网关错误</td></tr><tr><td>统计数字为空</td><td>种子只在空库执行；检查设备是否 ≥100 导致跳过</td></tr><tr><td>磁盘涨满</td><td>检查 postgres 卷与 backend 日志卷；配置日志轮转与备份清理</td></tr></tbody></table></div>
+<h3 id="94-进入数据库"><a class="anchor" href="#94-进入数据库" aria-hidden="true">#</a>9.4 进入数据库</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>docker compose exec postgres psql -U ems -d ems_db
+# 常用
+\dt
+select count(*) from equipments;
+select username, role, approval_status from users;</code></pre></div>
+<hr>
+<h2 id="10-安全基线"><a class="anchor" href="#10-安全基线" aria-hidden="true">#</a>10. 安全基线</h2>
+<ol><li>修改 <code>admin</code> 默认密码；演示账号对外前删除或改密。</li><li><code>EMS_JWT_SECRET</code> 用 32 字节以上随机值，且不要提交进仓库。</li><li>数据库/Redis 不对公网暴露；只开 443。</li><li>反向代理开启 HTTPS；飞书回调必须 HTTPS。</li><li>API Key 只用最小 Scope，设置有效期；离职人员及时停用。</li><li>定期备份并演练恢复。</li><li>生产环境把 <code>EMS_SERVER_MODE</code> 设为 <code>release</code>。</li></ol>
+<hr>
+<h2 id="11-演示环境内部"><a class="anchor" href="#11-演示环境内部" aria-hidden="true">#</a>11. 演示环境（内部）</h2>
+<p>演示站不随仓库发布，需要时从 <strong>已合并的 main</strong> 构建。内部使用 Insta box 沙箱（与 CI 同一套环境）。先发布端口拿到公开 URL，再按它配置域名与二维码前缀：</p>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>instabox create --name eam-demo
+instabox push eam-demo /path/to/EAM-Agent eam-app
+URL=$(instabox port publish eam-demo 3000 --name demo | grep -o 'https://[^ ]*' | head -1)
+
+instabox exec --background eam-demo -- &quot;cd /data/home/eam-app \
+  &amp;&amp; cp .env.example .env \
+  &amp;&amp; sed -i 's/^EMS_BIND_HOST=.*/EMS_BIND_HOST=0.0.0.0/' .env \
+  &amp;&amp; sed -i 's/^EMS_DATABASE_PASSWORD=.*/EMS_DATABASE_PASSWORD=&lt;pass&gt;/' .env \
+  &amp;&amp; echo EMS_JWT_SECRET=&lt;secret&gt; &gt;&gt; .env \
+  &amp;&amp; sed -i 's|^EMS_DOMAIN=.*|EMS_DOMAIN=${URL#https://}|' .env \
+  &amp;&amp; sed -i 's|^EMS_APP_BASE_URL=.*|EMS_APP_BASE_URL=$URL|' .env \
+  &amp;&amp; sed -i 's|^EMS_APP_QR_CODE_BASE_URL=.*|EMS_APP_QR_CODE_BASE_URL=$URL/equipment/|' .env \
+  &amp;&amp; docker compose up -d --build&quot;</code></pre></div>
+<p><code>EMS_BIND_HOST=0.0.0.0</code> 是必需的：端口发布从沙箱外部访问 3000，绑到 <code>127.0.0.1</code> 会连不上。</p>
+<p><strong>公开账号要清掉首登改密标志</strong>：<code>User.MustChangePassword</code> 默认为 <code>true</code>，访客一登录就会被迫改掉共享密码。种子完成后执行：</p>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>instabox exec eam-demo -- 'cd /data/home/eam-app &amp;&amp; docker compose exec -T postgres psql -U ems -d ems_db -c &quot;UPDATE users SET must_change_password=false, first_login=false WHERE username IN ('&quot;'&quot;'demo_supervisor'&quot;'&quot;','&quot;'&quot;'admin'&quot;'&quot;','&quot;'&quot;'operator_1'&quot;'&quot;','&quot;'&quot;'maint_1'&quot;'&quot;','&quot;'&quot;'eng_1'&quot;'&quot;');&quot;'</code></pre></div>
+<p>验证：</p>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>curl -fsS $URL/health
+curl -fsS -X POST $URL/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{&quot;username&quot;:&quot;demo_supervisor&quot;,&quot;password&quot;:&quot;admin123&quot;}' | jq '.user_info'</code></pre></div>
+<p>公开访问用 <code>demo_supervisor / admin123</code>（只读演示工厂），不要把全局 <code>admin</code> 发出去。沙箱是临时环境，密码泄露后重建即可。</p>
+<blockquote><p>免费沙箱闲置 30 分钟自动挂起，需要 <code>instabox wake eam-demo</code>。</p></blockquote>
+<hr>
+<h2 id="12-发布检查清单"><a class="anchor" href="#12-发布检查清单" aria-hidden="true">#</a>12. 发布检查清单</h2>
+<ul><li>[ ] 已备份数据库</li><li>[ ] <code>.env</code> 中密码/密钥均为随机值，未提交</li><li>[ ] <code>docker compose up -d --build</code> 后四个容器 healthy</li><li>[ ] <code>/health</code> 前后端均 200</li><li>[ ] 用管理员登录、改密成功</li><li>[ ] 点检 → 自动报修 → 派单 → 维修 → 确认 → 审核闭环跑通</li><li>[ ] 驾驶舱有数据</li><li>[ ] 二维码指向正确域名</li><li>[ ] 飞书回调校验通过（如启用）</li><li>[ ] API Key 能发现并调用工具（如启用 Agent）</li></ul>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

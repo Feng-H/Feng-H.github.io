@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目总览 (README) · EAM-Agent 在线手册</title>
+<meta name="description" content="EAM-Agent · 设备管理系统 · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="active" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#能做什么">能做什么</a><a class="lvl-2" href="#角色">角色</a><a class="lvl-2" href="#快速开始">快速开始</a><a class="lvl-3" href="#方式一docker-compose推荐">方式一：Docker Compose（推荐）</a><a class="lvl-3" href="#方式二本地开发">方式二：本地开发</a><a class="lvl-3" href="#验证">验证</a><a class="lvl-2" href="#文档">文档</a><a class="lvl-2" href="#项目结构">项目结构</a><a class="lvl-2" href="#工程约定">工程约定</a><a class="lvl-2" href="#安全提醒">安全提醒</a><a class="lvl-2" href="#license">License</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：README.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="eam-agent-设备管理系统"><a class="anchor" href="#eam-agent-设备管理系统" aria-hidden="true">#</a>EAM-Agent · 设备管理系统</h1>
+<p>面向集团多工厂的设备全生命周期管理平台：台账 → 点检 → 维修 → 保养 → 备件 → 知识 → 分析，并提供 <strong>MCP-Ready 的 Agent 能力底座</strong>。</p>
+<ul><li>后端：Go 1.24 + Gin + GORM + PostgreSQL 15 + Redis 7</li><li>前端：Vue 3 + TypeScript + Vite 7；PC 用 Element Plus，手机用 Vant 4</li><li>部署：Docker Compose + Nginx（单机可跑，多厂隔离内置）</li><li>许可：GPL-3.0（见 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>）</li></ul>
+<blockquote><p><strong>在线演示已下线</strong>。此前部署的是存储模式重构前的旧构建，与当前代码不一致。需要演示环境时按 <a href="deployment.html#11-演示环境内部">部署手册 §11</a> 从已合并的 <code>main</code> 重新构建。</p></blockquote>
+<hr>
+<h2 id="能做什么"><a class="anchor" href="#能做什么" aria-hidden="true">#</a>能做什么</h2>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>关键能力</th></tr></thead><tbody><tr><td>设备台账</td><td>基地/工厂/车间三级组织、车间平面图（<code>/layout</code>）、二维码、财务字段、<strong>正交生命周期审批</strong>（验收/调拨/封存/启封/报废）</td></tr><tr><td>点检</td><td>类型模板、周期任务、扫码 + GPS 执行、NG <strong>自动报修</strong>（封存/报废设备自动跳过）</td></tr><tr><td>维修</td><td><strong>七态闭环</strong>（待派单→已派单→维修中→待测试→待审核→已审核→已关闭）、<strong>规则自动派单</strong>、<strong>SLA 超时升级</strong>、备件成本、一键转知识库</td></tr><tr><td>保养</td><td>一级/二级计划、按周期生成任务、现场执行、<strong>领用备件扣减</strong>、NG 自动报修</td></tr><tr><td>备件</td><td>目录、按工厂库存、出入库流水、安全库存预警、<strong>备件申购审批入库</strong>、<strong>跨厂两步调拨</strong>、工单消耗归集</td></tr><tr><td>分析</td><td>管理驾驶舱：MTTR/MTBF、可用率、完成率、故障 TOP、可靠性排名、30 天趋势、多工厂/基地筛选</td></tr><tr><td>知识库</td><td>故障→原因→方案文章、检索、PDF 手册上传与分片、混合 RAG（专家 1.0 / 手册 0.8）</td></tr><tr><td>AI 助手</td><td>多轮对话、技能 SOP、维修/保养审计、RUL/TCO/亚健康/退役评估、证据链、<strong>动态工况面板</strong>、知识草稿审核</td></tr><tr><td>Agent 平台</td><td>MCP 工具发现与调用、哈希 API Key + Scope + 频控、<strong>HMAC-SHA256 签名 Webhook</strong>、<strong>Human-in-the-loop 提案确认</strong>、站内消息中心</td></tr><tr><td>飞书</td><td>每用户独立机器人、Webhook 校验、账号绑定、对话转 Agent</td></tr></tbody></table></div>
+<h2 id="角色"><a class="anchor" href="#角色" aria-hidden="true">#</a>角色</h2>
+<p><code>operator</code>(1) &lt; <code>maintenance</code>(2) &lt; <code>engineer</code>(3) &lt; <code>supervisor</code>(4) &lt; <code>admin</code>(5)</p>
+<p>等级决定能做什么，工厂归属决定能看哪些数据；<code>admin</code> 全局可见。详见 <a href="index.html#1-系统概览">操作手册 §1</a>。</p>
+<hr>
+<h2 id="快速开始"><a class="anchor" href="#快速开始" aria-hidden="true">#</a>快速开始</h2>
+<h3 id="方式一docker-compose推荐"><a class="anchor" href="#方式一docker-compose推荐" aria-hidden="true">#</a>方式一：Docker Compose（推荐）</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>git clone https://github.com/Feng-H/EAM-Agent.git
+cd EAM-Agent
+
+cp .env.example .env
+# 必改：数据库密码 + JWT 密钥
+sed -i &quot;s/^EMS_DATABASE_PASSWORD=.*/EMS_DATABASE_PASSWORD=$(openssl rand -hex 16)/&quot; .env
+echo &quot;EMS_JWT_SECRET=$(openssl rand -hex 32)&quot; &gt;&gt; .env
+
+docker compose up -d --build</code></pre></div>
+<p>访问 <code>http://&lt;服务器IP&gt;:3000</code>，默认账号 <code>admin / admin123</code>（<strong>上线前必须改密</strong>）。</p>
+<p>首次启动自动建表并写入演示数据：1 基地 / 1 工厂 / 2 车间 / 5 类设备 / 20+ 备件 / 100 台设备 / 15 天以上历史。</p>
+<h3 id="方式二本地开发"><a class="anchor" href="#方式二本地开发" aria-hidden="true">#</a>方式二：本地开发</h3>
+<p>依赖 Go 1.24+、Node 20+、PostgreSQL 15、Redis 7。</p>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>docker compose up -d postgres redis
+cd backend &amp;&amp; go run main.go        # :8080
+cd frontend &amp;&amp; npm install &amp;&amp; npm run dev   # :5173</code></pre></div>
+<p>或直接 <code>./start-dev.sh</code>（脚本会起容器、跑后端、跑前端并写日志）。</p>
+<h3 id="验证"><a class="anchor" href="#验证" aria-hidden="true">#</a>验证</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>curl -i http://localhost:3000/health
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;username&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;admin123&quot;}'</code></pre></div>
+<hr>
+<h2 id="文档"><a class="anchor" href="#文档" aria-hidden="true">#</a>文档</h2>
+<p>完整索引见 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/README.md" target="_blank" rel="noopener">docs/README.md</a>。</p>
+<div class="table-wrap"><table><thead><tr><th>文档</th><th>内容</th></tr></thead><tbody><tr><td><a href="index.html">系统操作手册</a></td><td>各角色怎么用：登录、设备、点检、维修、保养、备件、驾驶舱、助手、飞书，含端到端演练与 FAQ</td></tr><tr><td><a href="deployment.html">部署与运维</a></td><td>架构与端口、环境变量、反向代理、备份恢复、升级、排障、发布清单</td></tr><tr><td><a href="api.html">API 参考</a></td><td>REST 路由、认证、分页、角色要求、19 个 Agent 工具与 Scope</td></tr><tr><td><a href="mcp.html">MCP 接入</a></td><td>Claude Desktop / Cursor 等客户端的 SSE 与 stdio 接入</td></tr><tr><td><a href="agent-integration.html">Agent 集成</a></td><td>工具发现、API Key 生命周期、Webhook、RAG、Skill</td></tr><tr><td><a href="agent-architecture.html">Agent 架构</a></td><td>双路径运行、工具注册表、技能系统、反思学习</td></tr><tr><td><a href="glossary.html">GLOSSARY</a></td><td>领域词汇：Base/Factory/Workshop、生命周期阶段 vs 运行状态、七态、SLA、Agent 提案…</td></tr><tr><td><a href="roadmap.html">演进路线图</a></td><td>P0–P2 需求、架构演进与验收清单</td></tr><tr><td><a href="adr-0002.html">ADR-0002</a></td><td>设备正交双状态与 Agent 提案人工确认架构决策</td></tr><tr><td><a href="known-issues.html">已知问题</a></td><td>已核实但未修复的问题与验证方式</td></tr><tr><td><a href="changelog.html">CHANGELOG</a></td><td>版本变更</td></tr><tr><td><a href="https://github.com/Feng-H/EAM-Agent/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a></td><td>开发规范、工程门禁、测试与 CI 约定</td></tr></tbody></table></div>
+<hr>
+<h2 id="项目结构"><a class="anchor" href="#项目结构" aria-hidden="true">#</a>项目结构</h2>
+<div class="code-wrap"><pre><code>EAM-Agent/
+├── backend/
+│   ├── api/v1/               HTTP handlers（Gin）
+│   ├── internal/
+│   │   ├── model/            30+ GORM 实体
+│   │   ├── dto/              请求/响应 DTO
+│   │   ├── service/          业务逻辑
+│   │   ├── repository/       数据访问 + 种子数据
+│   │   ├── repairflow/       七态维修状态机（唯一所有者）
+│   │   ├── authz/            多工厂授权
+│   │   ├── agent/            Agent 子系统（controller/service/analyzer/tool/policy）
+│   │   ├── mcpdispatch/      JSON-RPC / MCP 协议分发
+│   │   └── testdb/           测试用 PostgreSQL schema 隔离
+│   ├── cmd/eam-mcp/          本地 stdio MCP 桥接
+│   └── pkg/                  config / database / redis / jwt / llm / lark / qrcode / trace
+├── frontend/
+│   ├── src/api/              Axios 模块（含 workflow.ts 状态词表）
+│   ├── src/router/           PC 与 H5 两套路由 + 角色守卫
+│   ├── src/views/            PC（Element Plus）/ h5（Vant）
+│   ├── src/composables/      useRepairActions 等
+│   └── src/styles/           设计系统
+├── db/                       建表与种子 SQL（参考）
+├── docs/                     文档
+├── docker-compose.yml
+└── .env.example</code></pre></div>
+<hr>
+<h2 id="工程约定"><a class="anchor" href="#工程约定" aria-hidden="true">#</a>工程约定</h2>
+<ul><li><strong>单一存储模式</strong>：只有 PostgreSQL。<code>EMS_STORAGE_MODE=memory</code> 已删除，设置其它值只会警告并被忽略。</li><li><strong>单一工作流所有者</strong>：维修状态只能经 <code>internal/repairflow</code> 流转，任何接口都不能跳步。</li><li><strong>测试跑真库</strong>：<code>go test ./...</code> 使用真实 PostgreSQL（<code>internal/testdb</code>），不 mock、不跳过。</li><li><strong>CI 跑真提交</strong>：GitHub Actions 在原生 <code>ubuntu-latest</code> Runner 上执行后端（真实 PostgreSQL 15 服务）<code>go build / vet / test</code>、前端 <code>npm run build / vue-tsc --noEmit</code> 与 Compose 冒烟；文档变更推送到 <code>main</code> 时可自动同步静态手册到站外文档站。</li><li>开发门禁与命令见 <a href="https://github.com/Feng-H/EAM-Agent/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>。</li></ul>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code># 后端
+cd backend &amp;&amp; go test ./...
+
+# 前端
+cd frontend &amp;&amp; npm run build &amp;&amp; npx vue-tsc --noEmit</code></pre></div>
+<hr>
+<h2 id="安全提醒"><a class="anchor" href="#安全提醒" aria-hidden="true">#</a>安全提醒</h2>
+<ol><li>修改 <code>admin</code> 默认密码；对外提供访问前删除或改密演示账号。</li><li><code>EMS_JWT_SECRET</code> 使用随机长串，且不要提交到仓库。</li><li>数据库与 Redis 不暴露公网，只开 443。</li><li>API Key 使用最小 Scope + 有效期，离职人员及时停用。</li></ol>
+<p>安全基线详见 <a href="deployment.html#10-安全基线">部署手册 §10</a>。</p>
+<hr>
+<h2 id="license"><a class="anchor" href="#license" aria-hidden="true">#</a>License</h2>
+<p>Copyright © 2025 Feng-H · <a href="https://github.com/Feng-H/EAM-Agent/blob/main/LICENSE" target="_blank" rel="noopener">GNU GPL v3.0</a></p>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/README.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

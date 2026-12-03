@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent 集成 · EAM-Agent 在线手册</title>
+<meta name="description" content="EMS Agent 系统：架构、能力与集成指南 · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="active" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="active" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#目录">目录</a><a class="lvl-2" href="#1-整体架构">1. 整体架构</a><a class="lvl-3" href="#11-分层架构">1.1 分层架构</a><a class="lvl-3" href="#12-目录结构">1.2 目录结构</a><a class="lvl-3" href="#13-两条业务路径">1.3 两条业务路径</a><a class="lvl-2" href="#2-内部-agent智能运维助手">2. 内部 Agent：智能运维助手</a><a class="lvl-3" href="#21-专家对话-chat">2.1 专家对话 (Chat)</a><a class="lvl-3" href="#22-专项审计-audit">2.2 专项审计 (Audit)</a><a class="lvl-3" href="#23-知识审核-knowledge">2.3 知识审核 (Knowledge)</a><a class="lvl-2" href="#3-外部-agent-集成tool-protocol">3. 外部 Agent 集成：Tool Protocol</a><a class="lvl-3" href="#31-认证与安全">3.1 认证与安全</a><a class="lvl-3" href="#32-工具发现-tool-discovery">3.2 工具发现 (Tool Discovery)</a><a class="lvl-3" href="#33-工具调用-tool-call">3.3 工具调用 (Tool Call)</a><a class="lvl-3" href="#34-与-llm-agent-框架的集成示例">3.4 与 LLM Agent 框架的集成示例</a><a class="lvl-3" href="#35-主动事件推送">3.5 主动事件推送</a><a class="lvl-2" href="#4-技能系统可编排的工具链">4. 技能系统：可编排的工具链</a><a class="lvl-3" href="#41-技能定义">4.1 技能定义</a><a class="lvl-3" href="#42-内置工具清单">4.2 内置工具清单</a><a class="lvl-3" href="#43-技能匹配与执行">4.3 技能匹配与执行</a><a class="lvl-3" href="#44-技能管理-api">4.4 技能管理 API</a><a class="lvl-2" href="#5-预测性分析引擎">5. 预测性分析引擎</a><a class="lvl-3" href="#51-rul-预测剩余健康寿命">5.1 RUL 预测（剩余健康寿命）</a><a class="lvl-3" href="#52-tco-计算全生命周期总成本">5.2 TCO 计算（全生命周期总成本）</a><a class="lvl-3" href="#53-亚健康征兆检测">5.3 亚健康征兆检测</a><a class="lvl-3" href="#54-退役评估">5.4 退役评估</a><a class="lvl-3" href="#55-前端展示">5.5 前端展示</a><a class="lvl-2" href="#6-自我进化机制">6. 自我进化机制</a><a class="lvl-3" href="#61-进化闭环">6.1 进化闭环</a><a class="lvl-3" href="#62-知识提取细节">6.2 知识提取细节</a><a class="lvl-3" href="#63-技能提炼细节">6.3 技能提炼细节</a><a class="lvl-3" href="#64-经验衰减机制">6.4 经验衰减机制</a><a class="lvl-3" href="#65-使用统计追踪">6.5 使用统计追踪</a><a class="lvl-2" href="#7-权限与数据隔离">7. 权限与数据隔离</a><a class="lvl-3" href="#71-工厂级作用域">7.1 工厂级作用域</a><a class="lvl-3" href="#72-双重防线">7.2 双重防线</a><a class="lvl-3" href="#73-证据链追溯">7.3 证据链追溯</a><a class="lvl-2" href="#8-api-参考">8. API 参考</a><a class="lvl-3" href="#81-对话-api">8.1 对话 API</a><a class="lvl-3" href="#82-分析-api">8.2 分析 API</a><a class="lvl-3" href="#83-知识与技能-api">8.3 知识与技能 API</a><a class="lvl-3" href="#84-外部-agent-api">8.4 外部 Agent API</a><a class="lvl-3" href="#85-会话历史-api">8.5 会话历史 API</a><a class="lvl-3" href="#86-统一响应格式">8.6 统一响应格式</a><a class="lvl-2" href="#9-openclaw-集成ems-skill-接入">9. OpenClaw 集成：EMS Skill 接入</a><a class="lvl-3" href="#91-安装步骤">9.1 安装步骤</a><a class="lvl-3" href="#92-配置参数">9.2 配置参数</a><a class="lvl-3" href="#93-技能功能">9.3 技能功能</a><a class="lvl-3" href="#94-使用示例">9.4 使用示例</a><a class="lvl-3" href="#95-接入架构">9.5 接入架构</a><a class="lvl-2" href="#附录技术栈依赖">附录：技术栈依赖</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：docs/AGENT_INTEGRATION.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="ems-agent-系统架构能力与集成指南"><a class="anchor" href="#ems-agent-系统架构能力与集成指南" aria-hidden="true">#</a>EMS Agent 系统：架构、能力与集成指南</h1>
+<blockquote><p>EMS 的 Agent 系统不是一个简单的聊天机器人，而是一个<strong>具备领域知识、可自我进化的工业设备运维智能体</strong>。它同时服务于两类使用者：系统内部的运维人员（通过对话界面）和外部的 AI Agent（通过标准化 API）。</p></blockquote>
+<hr>
+<h2 id="目录"><a class="anchor" href="#目录" aria-hidden="true">#</a>目录</h2>
+<ol><li><a href="#1-整体架构">整体架构</a></li><li><a href="#2-内部-agent智能运维助手">内部 Agent：智能运维助手</a></li><li><a href="#3-外部-agent-集成tool-protocol">外部 Agent 集成：Tool Protocol</a></li><li><a href="#4-技能系统可编排的工具链">技能系统：可编排的工具链</a></li><li><a href="#5-预测性分析引擎">预测性分析引擎</a></li><li><a href="#6-自我进化机制">自我进化机制</a></li><li><a href="#7-权限与数据隔离">权限与数据隔离</a></li><li><a href="#8-api-参考">API 参考</a></li><li><a href="#9-openclaw-集成ems-skill-接入">OpenClaw 集成：EMS Skill 接入</a></li></ol>
+<hr>
+<h2 id="1-整体架构"><a class="anchor" href="#1-整体架构" aria-hidden="true">#</a>1. 整体架构</h2>
+<h3 id="11-分层架构"><a class="anchor" href="#11-分层架构" aria-hidden="true">#</a>1.1 分层架构</h3>
+<div class="code-wrap"><pre><code>┌─────────────────────────────────────────────────────────────┐
+│                     前端 (Vue 3 + Element Plus)              │
+│  ManagementAssistantView    AgentIntegrationView            │
+│  (对话/审计/知识审核)       (API Key/工具发现/推送配置)       │
+└──────────────────────────┬──────────────────────────────────┘
+                           │ HTTP REST API
+┌──────────────────────────▼──────────────────────────────────┐
+│                   Controller 层 (Gin)                        │
+│         认证校验 → 参数绑定 → 调用 Service → 统一响应         │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+┌──────────────────────────▼──────────────────────────────────┐
+│                    Service 层 (核心编排)                      │
+│                                                              │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
+│  │ Policy   │  │ Analyzer │  │  Tool    │  │  Prompt  │   │
+│  │ 权限策略  │  │ 规则分析  │  │ 数据获取  │  │ 提示词   │   │
+│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘   │
+│       │             │             │              │          │
+│       ▼             ▼             ▼              ▼          │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │              LLM Client (OpenAI 兼容)                 │   │
+│  │         SiliconFlow / DeepSeek-V3 / 其他              │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                                              │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │            Repository 层 (双模式存储)                  │   │
+│  │     DBAgentRepository (GORM) / MemoryAgentRepository  │   │
+│  └──────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘</code></pre></div>
+<h3 id="12-目录结构"><a class="anchor" href="#12-目录结构" aria-hidden="true">#</a>1.2 目录结构</h3>
+<div class="code-wrap"><pre><code>backend/internal/agent/
+├── controller/agent.go       # HTTP 端点（清单见 docs/API_REFERENCE.md §11）
+├── service/
+│   ├── agent.go              # 组装与核心编排：Chat、Skill 执行、反思学习
+│   ├── tools_dispatch.go     # 工具发现与调用
+│   ├── skills_exec.go        # 技能匹配与执行
+│   ├── sessions.go           # 会话 / 知识草稿
+│   ├── learning_push.go      # 异步学习与事件推送
+│   └── tool_service.go       # 外部 Agent 的工具服务
+├── repository/
+│   └── agent.go              # GORM 实现 (PostgreSQL)
+├── analyzer/
+│   ├── maintenance.go        # 保养分析器
+│   ├── repair.go             # 维修审计分析器
+│   └── predictive.go         # 预测性分析器 (RUL/TCO/症状/退役)
+├── tool/
+│   ├── registry.go           # 工具注册表 + Scope 校验
+│   ├── retrieval.go          # 检索工具 (设备档案 + 混合 RAG)
+│   ├── maintenance.go        # 保养工具 (合规率/计划查询)
+│   ├── repair.go             # 维修工具 (故障统计/成本分析)
+│   └── sql_analyst.go        # 只读 SQL（工厂隔离）
+├── policy/policy.go          # 工厂级数据隔离
+├── prompt/prompt.go          # LLM 提示词模板
+└── dto/agent.go              # 全部请求/响应结构体</code></pre></div>
+<h3 id="13-两条业务路径"><a class="anchor" href="#13-两条业务路径" aria-hidden="true">#</a>1.3 两条业务路径</h3>
+<p>Agent 系统有两条核心业务路径，它们共享底层的 Tool、Analyzer、LLM 组件，但面向不同的使用场景：</p>
+<div class="table-wrap"><table><thead><tr><th>路径</th><th>触发方式</th><th>用途</th><th>特点</th></tr></thead><tbody><tr><td><strong>结构化分析</strong></td><td>前端表单 / 外部 API</td><td>保养建议、维修审计、通用分析</td><td>规则引擎主导，LLM 只做摘要生成</td></tr><tr><td><strong>对话式交互</strong></td><td>Chat 端点</td><td>多轮问答、设备诊断、决策支持</td><td>意图识别 → 技能匹配 → 工具编排 → LLM 生成</td></tr></tbody></table></div>
+<hr>
+<h2 id="2-内部-agent智能运维助手"><a class="anchor" href="#2-内部-agent智能运维助手" aria-hidden="true">#</a>2. 内部 Agent：智能运维助手</h2>
+<p>内部 Agent 是面向系统用户的 AI 助手，通过 <code>ManagementAssistantView.vue</code> 前端页面提供三种交互模式。</p>
+<h3 id="21-专家对话-chat"><a class="anchor" href="#21-专家对话-chat" aria-hidden="true">#</a>2.1 专家对话 (Chat)</h3>
+<p>用户可以与&quot;智能资产专家&quot;进行多轮对话，聚焦于设备运维领域的决策支持。</p>
+<p><strong>完整调用链：</strong></p>
+<div class="code-wrap"><pre><code>用户输入 &quot;分析 CNC-001 的健康状态&quot;
+    │
+    ▼
+POST /api/v1/agent/chat
+    { &quot;message&quot;: &quot;分析 CNC-001 的健康状态&quot; }
+    │
+    ▼
+Controller: 认证 → 加载 User 模型
+    │
+    ▼
+Service.Chat():
+    │
+    ├── 1. 创建/复用 AgentConversation
+    ├── 2. 持久化用户消息到 AgentMessage
+    ├── 3. 加载用户个性化经验 (AgentExperience)
+    │
+    ├── 4. 意图识别与技能匹配
+    │   └── MatchSkills(&quot;分析 CNC-001 的健康状态&quot;)
+    │       └── 匹配到技能 &quot;设备深度诊断&quot; (status=active)
+    │
+    ├── 5. 执行技能 ExecuteSkill()
+    │   ├── 解析 Steps JSON:
+    │   │   [{step:1, tool:&quot;get_equipment_profile&quot;},
+    │   │    {step:2, tool:&quot;get_failure_stats&quot;},
+    │   │    {step:3, tool:&quot;predict_remaining_life&quot;},
+    │   │    {step:4, tool:&quot;detect_symptoms&quot;}]
+    │   │
+    │   ├── 从消息中提取设备 ID: &quot;CNC-001&quot; → equipment_id=1
+    │   │
+    │   ├── Step 1: RetrievalTool.GetEquipmentProfile(1)
+    │   │   └── 返回: {name:&quot;CNC加工中心&quot;, status:&quot;running&quot;, ...}
+    │   │
+    │   ├── Step 2: RepairTool.GetFailureStats(1)
+    │   │   └── 返回: {repair_count:5, mttr:4.2, total_downtime:21}
+    │   │
+    │   ├── Step 3: PredictiveAnalyzer.PredictRUL(1)
+    │   │   └── 返回: {health_score:72, estimated_rul_days:15, ...}
+    │   │
+    │   ├── Step 4: PredictiveAnalyzer.DetectSymptoms(1)
+    │   │   └── 返回: [{type:&quot;micro_stop&quot;, severity:&quot;medium&quot;, ...}]
+    │   │
+    │   └── 收集所有 EvidenceItem
+    │
+    ├── 6. LLM 生成综合分析摘要
+    │   └── 注入 Prompt: &quot;用户意图 + 技能描述 + 证据链&quot;
+    │   └── 调用 LLM ChatCompletion
+    │
+    ├── 7. 持久化助手回复
+    ├── 8. 异步触发 ReflectAndLearn()  ← 自我进化
+    └── 9. 返回 { conversation_id, reply, trace_id }</code></pre></div>
+<p><strong>如果未匹配到技能</strong>，系统退回到标准 LLM 对话模式：</p>
+<ul><li>注入系统提示词（&quot;顶级工业资产战略专家&quot;角色）</li><li>加载用户经验上下文</li><li>取最近 10 条历史消息作为上下文</li><li>调用 LLM 生成回复</li></ul>
+<h3 id="22-专项审计-audit"><a class="anchor" href="#22-专项审计-audit" aria-hidden="true">#</a>2.2 专项审计 (Audit)</h3>
+<p>面向工程师和管理者的结构化分析能力。</p>
+<p><strong>维修合理性审计 (<code>POST /agent/audit/repair</code>)：</strong></p>
+<div class="code-wrap"><pre><code>请求: { factory_id: 1, equipment_type_id: 2, time_range: {...} }
+    │
+    ▼
+Policy.ValidateScope() → 确认用户有权访问该工厂数据
+    │
+    ▼
+RepairAuditAnalyzer.Analyze()
+    ├── 识别重复故障 (repeat_failure)
+    ├── 检测维修成本异常
+    └── 搜索知识库中的相关标准 (RetrievalTool.SearchManualKnowledge)
+    │
+    ▼
+LLM 生成审计报告摘要
+    │
+    ▼
+持久化: AgentSession → AgentArtifact → AgentEvidenceLink[]
+
+响应: {
+    &quot;summary&quot;: &quot;发现 3 项维修异常...&quot;,
+    &quot;risk_level&quot;: &quot;high&quot;,
+    &quot;data&quot;: {
+        &quot;anomalies&quot;: [...],
+        &quot;stats&quot;: {...},
+        &quot;evidence&quot;: [...]      ← 每条证据可追溯到具体数据源
+    }
+}</code></pre></div>
+<h3 id="23-知识审核-knowledge"><a class="anchor" href="#23-知识审核-knowledge" aria-hidden="true">#</a>2.3 知识审核 (Knowledge)</h3>
+<p>Agent 从对话中自动提炼的知识草稿，需要人工审核后才能入库。</p>
+<div class="code-wrap"><pre><code>GET /api/v1/agent/knowledges?status=draft
+    → 返回待审核的知识列表
+
+PUT /api/v1/agent/knowledge/:id/status
+    { &quot;status&quot;: &quot;approved&quot; }   ← 确认入库
+    { &quot;status&quot;: &quot;rejected&quot; }   ← 驳回</code></pre></div>
+<hr>
+<h2 id="3-外部-agent-集成tool-protocol"><a class="anchor" href="#3-外部-agent-集成tool-protocol" aria-hidden="true">#</a>3. 外部 Agent 集成：Tool Protocol</h2>
+<p>EMS 通过标准化的 Tool Protocol 向外部 AI Agent（如 LangChain、AutoGPT、Claude 等）暴露领域能力。这套协议遵循 MCP（Model Context Protocol）的设计理念。</p>
+<h3 id="31-认证与安全"><a class="anchor" href="#31-认证与安全" aria-hidden="true">#</a>3.1 认证与安全</h3>
+<p>外部 Agent 通过 <code>X-API-KEY</code> Header 进行认证：</p>
+<div class="code-wrap"><span class="code-lang">http</span><pre><code>GET /api/v1/agent/tools HTTP/1.1
+X-API-KEY: ems_7f8a9b2c...</code></pre></div>
+<p><strong>API Key 安全特性：</strong></p>
+<ul><li><strong>Hash 存储</strong>：数据库仅存储 Key 的 SHA-256 哈希值，明文仅在创建时显示一次。</li><li><strong>细粒度 Scope</strong>：支持限制 Key 的操作范围（如 <code>read:equipment</code>, <code>write:repair</code>）。</li><li><strong>频率限制 (Rate Limiting)</strong>：支持按分钟限制请求数，防止接口被滥用。</li><li><strong>权限继承</strong>：继承创建者用户的工厂级数据隔离策略。</li></ul>
+<p><strong>创建 API Key 示例：</strong></p>
+<div class="code-wrap"><span class="code-lang">http</span><pre><code>POST /api/v1/auth/apikeys
+{
+  &quot;name&quot;: &quot;Maintenance Agent&quot;,
+  &quot;scopes&quot;: [&quot;read:equipment&quot;, &quot;read:prediction&quot;],
+  &quot;rate_limit&quot;: 60,
+  &quot;expires_in&quot;: 90
+}</code></pre></div>
+<h3 id="32-工具发现-tool-discovery"><a class="anchor" href="#32-工具发现-tool-discovery" aria-hidden="true">#</a>3.2 工具发现 (Tool Discovery)</h3>
+<p>EMS 使用统一的 <strong>Tool Registry</strong> 管理所有可暴露给外部的工具。Registry 为每个工具提供完整的元数据声明。</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;tools&quot;: [
+    {
+      &quot;name&quot;: &quot;search_equipment&quot;,
+      &quot;description&quot;: &quot;Search for equipment by name, code or model&quot;,
+      &quot;input_schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;keyword&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;description&quot;: &quot;Search keyword (name, code, or model)&quot;
+          }
+        },
+        &quot;required&quot;: [&quot;keyword&quot;]
+      }
+    },
+    {
+      &quot;name&quot;: &quot;get_equipment_health&quot;,
+      &quot;description&quot;: &quot;Get real-time health analysis and remaining useful life (RUL) prediction&quot;,
+      &quot;input_schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;equipment_id&quot;: { &quot;type&quot;: &quot;integer&quot; }
+        },
+        &quot;required&quot;: [&quot;equipment_id&quot;]
+      }
+    },
+    {
+      &quot;name&quot;: &quot;get_spare_part_inventory&quot;,
+      &quot;description&quot;: &quot;Check stock levels of spare parts across different factories&quot;,
+      &quot;input_schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;spare_part_id&quot;: { &quot;type&quot;: &quot;integer&quot; },
+          &quot;factory_id&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;description&quot;: &quot;Optional filter&quot; }
+        },
+        &quot;required&quot;: [&quot;spare_part_id&quot;]
+      }
+    },
+    {
+      &quot;name&quot;: &quot;report_repair&quot;,
+      &quot;description&quot;: &quot;Submit a new repair request for a faulty equipment&quot;,
+      &quot;input_schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;equipment_id&quot;: { &quot;type&quot;: &quot;integer&quot; },
+          &quot;fault_description&quot;: { &quot;type&quot;: &quot;string&quot; },
+          &quot;priority&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;description&quot;: &quot;1=High, 2=Medium, 3=Low&quot; }
+        },
+        &quot;required&quot;: [&quot;equipment_id&quot;, &quot;fault_description&quot;]
+      }
+    }
+  ]
+}</code></pre></div>
+<h3 id="33-工具调用-tool-call"><a class="anchor" href="#33-工具调用-tool-call" aria-hidden="true">#</a>3.3 工具调用 (Tool Call)</h3>
+<div class="code-wrap"><span class="code-lang">http</span><pre><code>POST /api/v1/agent/tools/call
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;get_equipment_health&quot;,
+  &quot;arguments&quot;: { &quot;equipment_id&quot;: 1 }
+}</code></pre></div>
+<p>响应：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;content&quot;: {
+    &quot;rul&quot;: {
+      &quot;equipment_id&quot;: 1,
+      &quot;health_score&quot;: 72.5,
+      &quot;estimated_rul_days&quot;: 15,
+      &quot;reliability&quot;: 0.85,
+      &quot;risk_factors&quot;: [&quot;超负荷运行 (115%)&quot;, &quot;近期发生重复故障&quot;],
+      &quot;recommendation&quot;: &quot;预警：健康分较低，建议在下周内安排油质监测和同心度校准。&quot;
+    },
+    &quot;tco&quot;: {
+      &quot;accumulated_repair_cost&quot;: 45000,
+      &quot;downtime_loss&quot;: 120000,
+      &quot;depreciated_value&quot;: 280000,
+      &quot;total_cost_of_ownership&quot;: 185000
+    },
+    &quot;symptoms&quot;: [
+      {
+        &quot;type&quot;: &quot;micro_stop&quot;,
+        &quot;title&quot;: &quot;频发微停预警&quot;,
+        &quot;severity&quot;: &quot;medium&quot;,
+        &quot;description&quot;: &quot;设备在近期出现 4 次短时停机...&quot;
+      }
+    ]
+  },
+  &quot;is_error&quot;: false
+}</code></pre></div>
+<p><strong>重要</strong>：<code>report_repair</code> 是写操作，会真正创建维修工单。外部 Agent 应谨慎调用。</p>
+<h3 id="34-与-llm-agent-框架的集成示例"><a class="anchor" href="#34-与-llm-agent-框架的集成示例" aria-hidden="true">#</a>3.4 与 LLM Agent 框架的集成示例</h3>
+<p>以下是一个外部 LLM Agent 如何利用 EMS Tool Protocol 的典型流程：</p>
+<div class="code-wrap"><pre><code>用户对 ChatGPT 说: &quot;帮我查一下工厂里 CNC 设备的健康状态&quot;
+    │
+    ▼
+外部 LLM Agent (如 ChatGPT + Function Calling):
+    │
+    ├── 1. GET /api/v1/agent/tools          → 发现可用工具
+    ├── 2. POST /api/v1/agent/tools/call    → 调用 search_equipment
+    │       { &quot;name&quot;: &quot;search_equipment&quot;, &quot;arguments&quot;: { &quot;keyword&quot;: &quot;CNC&quot; } }
+    │       → 返回设备列表
+    │
+    ├── 3. POST /api/v1/agent/tools/call    → 调用 get_equipment_health
+    │       { &quot;name&quot;: &quot;get_equipment_health&quot;, &quot;arguments&quot;: { &quot;equipment_id&quot;: 1 } }
+    │       → 返回健康分析
+    │
+    └── 4. LLM 综合分析结果，生成自然语言回复</code></pre></div>
+<h3 id="35-主动事件推送"><a class="anchor" href="#35-主动事件推送" aria-hidden="true">#</a>3.5 主动事件推送</h3>
+<p>外部 Agent 可以订阅系统事件，当特定条件满足时接收推送通知。</p>
+<p><strong>支持的推送类型：</strong></p>
+<div class="table-wrap"><table><thead><tr><th>推送类型</th><th>触发条件</th><th>用途</th></tr></thead><tbody><tr><td><code>ng_inspection</code></td><td>现场人员提交点检 NG 结果</td><td>及时发现设备异常</td></tr><tr><td><code>repair_request</code></td><td>有新的报修工单创建</td><td>触发外部 Agent 分析</td></tr><tr><td><code>low_stock</code></td><td>备件库存低于安全水位</td><td>自动触发采购流程</td></tr></tbody></table></div>
+<p><strong>订阅配置：</strong></p>
+<div class="code-wrap"><span class="code-lang">http</span><pre><code>POST /api/v1/agent/subscribe
+{
+  &quot;push_type&quot;: &quot;ng_inspection&quot;,
+  &quot;enabled&quot;: true,
+  &quot;scope&quot;: { &quot;factory_id&quot;: 1 }
+}</code></pre></div>
+<p><strong>推送触发逻辑</strong>（<code>NotifyEvent</code> 方法）：</p>
+<ul><li>当事件发生时，系统自动执行 <code>PredictRUL</code> 预测</li><li>如果设备 RUL &lt; 7 天，创建 <code>proactive_push</code> 类型的 Artifact（&quot;设备停机风险预警&quot;）</li><li>通知所有匹配 scope 的订阅者</li></ul>
+<hr>
+<h2 id="4-技能系统可编排的工具链"><a class="anchor" href="#4-技能系统可编排的工具链" aria-hidden="true">#</a>4. 技能系统：可编排的工具链</h2>
+<p>技能系统是 Agent 的核心能力载体。一个技能定义了一系列有序的工具调用步骤，用于完成特定的分析任务。</p>
+<h3 id="41-技能定义"><a class="anchor" href="#41-技能定义" aria-hidden="true">#</a>4.1 技能定义</h3>
+<div class="code-wrap"><span class="code-lang">go</span><pre><code>// AgentSkill 模型
+type AgentSkill struct {
+    Name                string   // 技能名称
+    Description         string   // 技能描述
+    ApplicableTo        []string // 适用设备类型
+    ApplicableScenarios []string // 适用场景描述
+    Steps               []Step   // 执行步骤 (JSON 数组)
+    Version             int      // 版本号
+    Status              string   // draft / active / disabled
+    UsageCount          int      // 使用次数
+    SuccessRate         float64  // 成功率
+}</code></pre></div>
+<p><strong>Steps 结构示例：</strong></p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>[
+  {&quot;step&quot;: 1, &quot;action&quot;: &quot;获取设备档案&quot;, &quot;tool&quot;: &quot;get_equipment_profile&quot;},
+  {&quot;step&quot;: 2, &quot;action&quot;: &quot;分析故障统计&quot;, &quot;tool&quot;: &quot;get_failure_stats&quot;},
+  {&quot;step&quot;: 3, &quot;action&quot;: &quot;预测剩余寿命&quot;, &quot;tool&quot;: &quot;predict_remaining_life&quot;},
+  {&quot;step&quot;: 4, &quot;action&quot;: &quot;检测亚健康征兆&quot;, &quot;tool&quot;: &quot;detect_symptoms&quot;},
+  {&quot;step&quot;: 5, &quot;action&quot;: &quot;计算总持有成本&quot;, &quot;tool&quot;: &quot;get_tco_analysis&quot;},
+  {&quot;step&quot;: 6, &quot;action&quot;: &quot;评估退役建议&quot;, &quot;tool&quot;: &quot;get_retirement_recommendation&quot;}
+]</code></pre></div>
+<h3 id="42-内置工具清单"><a class="anchor" href="#42-内置工具清单" aria-hidden="true">#</a>4.2 内置工具清单</h3>
+<p>技能 Steps 中可调用的工具：</p>
+<div class="table-wrap"><table><thead><tr><th>工具名</th><th>实现层</th><th>功能</th></tr></thead><tbody><tr><td><code>get_equipment_profile</code></td><td>RetrievalTool</td><td>获取设备档案（编号、状态、财务字段）</td></tr><tr><td><code>get_failure_stats</code></td><td>RepairTool</td><td>故障统计（维修次数、MTTR、总停机时长）</td></tr><tr><td><code>get_cost_analysis</code></td><td>RepairTool</td><td>成本分析（备件成本 + 人工成本）</td></tr><tr><td><code>get_maintenance_compliance</code></td><td>MaintenanceTool</td><td>保养合规率（已完成/总任务数）</td></tr><tr><td><code>get_failure_distribution</code></td><td>RepairAuditAnalyzer</td><td>故障分布分析</td></tr><tr><td><code>search_manual_knowledge</code></td><td>RetrievalTool</td><td>混合 RAG 检索（知识库 + 手册）</td></tr><tr><td><code>predict_remaining_life</code></td><td>PredictiveAnalyzer</td><td>RUL 预测</td></tr><tr><td><code>detect_symptoms</code></td><td>PredictiveAnalyzer</td><td>亚健康征兆识别</td></tr><tr><td><code>get_tco_analysis</code></td><td>PredictiveAnalyzer</td><td>全生命周期总成本计算</td></tr><tr><td><code>get_retirement_recommendation</code></td><td>PredictiveAnalyzer</td><td>退役评估</td></tr></tbody></table></div>
+<h3 id="43-技能匹配与执行"><a class="anchor" href="#43-技能匹配与执行" aria-hidden="true">#</a>4.3 技能匹配与执行</h3>
+<p>当用户发送消息时，系统通过以下流程匹配并执行技能：</p>
+<div class="code-wrap"><pre><code>用户消息: &quot;CNC-001 最近老是出问题，帮我全面分析一下&quot;
+    │
+    ▼
+MatchSkills(): 在数据库中搜索 status='active' 的技能
+    ├── SQL: WHERE name ILIKE '%分析%' OR applicable_scenarios ILIKE '%分析%'
+    └── 按 success_rate DESC 排序，取第 1 个
+    │
+    ▼
+命中技能: &quot;设备深度诊断&quot; (success_rate: 0.92)
+    │
+    ▼
+extractEquipmentID(): 从消息中提取设备 ID
+    ├── 正则匹配设备编码模式 (如 CNC-001)
+    └── 或模糊匹配设备名称
+    │
+    ▼
+ExecuteSkill(): 按 Steps 顺序执行
+    ├── Step 1: get_equipment_profile → 收集证据
+    ├── Step 2: get_failure_stats → 收集证据
+    ├── Step 3: predict_remaining_life → 收集证据
+    ├── Step 4: detect_symptoms → 收集证据
+    │
+    ▼
+LLM 综合所有证据生成分析摘要
+    │
+    ▼
+记录使用统计: usage_count++, 更新 success_rate</code></pre></div>
+<h3 id="44-技能管理-api"><a class="anchor" href="#44-技能管理-api" aria-hidden="true">#</a>4.4 技能管理 API</h3>
+<div class="table-wrap"><table><thead><tr><th>操作</th><th>方法</th><th>端点</th></tr></thead><tbody><tr><td>创建技能</td><td>POST</td><td><code>/api/v1/agent/skills</code></td></tr><tr><td>技能列表</td><td>GET</td><td><code>/api/v1/agent/skills?status=active</code></td></tr><tr><td>技能详情</td><td>GET</td><td><code>/api/v1/agent/skills/:id</code></td></tr><tr><td>更新技能</td><td>PUT</td><td><code>/api/v1/agent/skills/:id</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="5-预测性分析引擎"><a class="anchor" href="#5-预测性分析引擎" aria-hidden="true">#</a>5. 预测性分析引擎</h2>
+<p>预测性分析是 Agent 系统的核心差异化能力，由 <code>PredictiveAnalyzer</code> 实现，包含 4 个分析维度。</p>
+<h3 id="51-rul-预测剩余健康寿命"><a class="anchor" href="#51-rul-预测剩余健康寿命" aria-hidden="true">#</a>5.1 RUL 预测（剩余健康寿命）</h3>
+<p><strong>算法：</strong></p>
+<div class="code-wrap"><pre><code>输入:
+  - 设备故障统计 (MTBF)
+  - 负荷系数 (load_factor, 默认 1.15)
+  - 近期故障频率
+
+计算:
+  avgMTBFHours = 基准 MTBF (300h)
+  if 近期故障 &gt; 3 次:
+      avgMTBFHours *= 0.7     // 动态下调
+
+  rulHours = (avgMTBFHours - currentUsedHours) / loadFactor
+  healthScore = (rulHours / avgMTBFHours) * 100
+
+输出:
+  - health_score: 0-100 健康分
+  - estimated_rul_days: 预计剩余天数
+  - reliability: 置信度 (0-1.0)
+  - risk_factors: 风险因子列表
+  - recommendation: 维护建议</code></pre></div>
+<h3 id="52-tco-计算全生命周期总成本"><a class="anchor" href="#52-tco-计算全生命周期总成本" aria-hidden="true">#</a>5.2 TCO 计算（全生命周期总成本）</h3>
+<div class="code-wrap"><pre><code>TCO = 累计维修费 + 停机损失 + 折旧
+
+其中:
+  累计维修费 = Σ(备件成本 + 人工成本)  ← 从 RepairCostDetail 表获取
+  停机损失 = 累计停机小时 × 每小时产值损失  ← 从 Equipment.HourlyLoss 获取
+  折旧 = 购置价 - 当前净值  ← 直线折旧法</code></pre></div>
+<h3 id="53-亚健康征兆检测"><a class="anchor" href="#53-亚健康征兆检测" aria-hidden="true">#</a>5.3 亚健康征兆检测</h3>
+<p>系统通过分析历史维修记录，识别以下亚健康模式：</p>
+<div class="table-wrap"><table><thead><tr><th>征兆类型</th><th>检测规则</th><th>严重程度</th></tr></thead><tbody><tr><td>频发微停 (micro_stop)</td><td>30 分钟以内的短时停机 ≥ 3 次</td><td>medium</td></tr><tr><td>保养无效 (pm_ineffective)</td><td>执行保养后 72 小时内再次故障</td><td>high</td></tr><tr><td>MTTR 漂移 (mttr_drift)</td><td>近期维修时间显著增加</td><td>medium</td></tr></tbody></table></div>
+<h3 id="54-退役评估"><a class="anchor" href="#54-退役评估" aria-hidden="true">#</a>5.4 退役评估</h3>
+<div class="code-wrap"><pre><code>maintenanceRatio = 累计维修费 / 购置原值
+
+if maintenanceRatio &gt; 0.6:
+    decision = &quot;retire&quot;     → 强烈建议退役
+elif maintenanceRatio &gt; 0.4:
+    decision = &quot;evaluate&quot;   → 列入观察名单
+else:
+    decision = &quot;continue&quot;   → 继续使用</code></pre></div>
+<h3 id="55-前端展示"><a class="anchor" href="#55-前端展示" aria-hidden="true">#</a>5.5 前端展示</h3>
+<p>右侧面板以可视化方式展示预测结果：</p>
+<ul><li><strong>健康评分</strong>：仪表盘组件，直观显示 0-100 分</li><li><strong>RUL 天数</strong>：大数字展示，配合颜色编码（红/黄/绿）</li><li><strong>TCO 构成</strong>：堆叠柱状图（维修费 + 停机损失 + 折旧）</li><li><strong>风险征兆</strong>：标签列表，严重程度用颜色区分</li></ul>
+<hr>
+<h2 id="6-自我进化机制"><a class="anchor" href="#6-自我进化机制" aria-hidden="true">#</a>6. 自我进化机制</h2>
+<p>Agent 的自我进化是系统最核心的设计亮点。通过 <code>ReflectAndLearn</code> 方法，Agent 在每次对话后<strong>异步</strong>进行反思学习。</p>
+<h3 id="61-进化闭环"><a class="anchor" href="#61-进化闭环" aria-hidden="true">#</a>6.1 进化闭环</h3>
+<div class="code-wrap"><pre><code>对话完成
+    │
+    ▼ (异步 goroutine)
+ReflectAndLearn()
+    │
+    ├── asyncExtractKnowledge()     ← 知识提取
+    │   ├── LLM 分析对话记录
+    │   ├── 提取: title, type, summary, details, confidence
+    │   └── 创建 AgentKnowledge (status=draft)
+    │
+    ├── asyncExtractSkill()         ← 技能提炼
+    │   ├── LLM 分析对话中的排查逻辑
+    │   ├── 提炼: name, description, applicable_scenarios, steps
+    │   └── 创建 AgentSkill (status=draft)
+    │
+    └── asyncCollectExperience()    ← 经验收集 (待实现)
+        └── 从对话中收集用户偏好
+    │
+    ▼
+人工审核 (ManagementAssistantView → 知识审核)
+    ├── 管理员查看草稿: 标题、类型、置信度
+    ├── 确认入库 (approved) 或 驳回 (rejected)
+    │
+    ▼
+已审核的知识/技能被激活
+    ├── 知识: 在 RAG 检索中被优先召回 (权重 1.0)
+    └── 技能: 在 Chat 中被自动匹配执行
+    │
+    ▼
+Agent 能力增强 → 下次对话表现更好</code></pre></div>
+<h3 id="62-知识提取细节"><a class="anchor" href="#62-知识提取细节" aria-hidden="true">#</a>6.2 知识提取细节</h3>
+<p><strong>提示词模板</strong> (<code>BuildKnowledgeExtractionPrompt</code>)：</p>
+<ul><li>要求 LLM 从对话中提取有价值的工业知识</li><li>输出 JSON 格式: <code>{title, type, summary, details, confidence}</code></li><li>知识类型: 故障根因、预防措施、最佳实践等</li></ul>
+<p><strong>提取结果示例：</strong></p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;title&quot;: &quot;CNC 主轴轴承异响的早期识别方法&quot;,
+  &quot;type&quot;: &quot;fault_diagnosis&quot;,
+  &quot;summary&quot;: &quot;当 CNC 主轴在高速运转时出现周期性异响，且频率与转速成正比，通常是轴承内圈磨损的早期征兆...&quot;,
+  &quot;details&quot;: { &quot;symptoms&quot;: [...], &quot;root_cause&quot;: &quot;...&quot;, &quot;prevention&quot;: &quot;...&quot; },
+  &quot;confidence&quot;: 0.85
+}</code></pre></div>
+<h3 id="63-技能提炼细节"><a class="anchor" href="#63-技能提炼细节" aria-hidden="true">#</a>6.3 技能提炼细节</h3>
+<p><strong>提示词模板</strong> (<code>BuildSkillExtractionPrompt</code>)：</p>
+<ul><li>要求 LLM 从对话中提炼通用的排查套路</li><li>输出 JSON 格式: <code>{name, description, applicable_scenarios, steps}</code></li><li>Steps 中的 tool 字段必须是系统内置工具名</li></ul>
+<h3 id="64-经验衰减机制"><a class="anchor" href="#64-经验衰减机制" aria-hidden="true">#</a>6.4 经验衰减机制</h3>
+<p><code>AgentExperience</code> 模型支持时间衰减，确保过时的经验逐渐降权：</p>
+<div class="code-wrap"><span class="code-lang">go</span><pre><code>// 衰减公式
+weight = weight * (1 - decay_rate)
+
+// 示例
+初始权重: 1.0, 衰减率: 0.1
+第 1 次衰减: 1.0 * 0.9 = 0.9
+第 2 次衰减: 0.9 * 0.9 = 0.81
+第 3 次衰减: 0.81 * 0.9 = 0.729
+...</code></pre></div>
+<p>衰减后的经验在 Chat 时被注入到上下文中，影响 LLM 的回复风格和关注点。</p>
+<h3 id="65-使用统计追踪"><a class="anchor" href="#65-使用统计追踪" aria-hidden="true">#</a>6.5 使用统计追踪</h3>
+<p>每次 Agent 调用都会记录 <code>AgentUsage</code>：</p>
+<div class="code-wrap"><span class="code-lang">go</span><pre><code>type AgentUsage struct {
+    SessionID       uint    // 关联会话
+    UserID          uint    // 调用用户
+    Scenario        string  // 场景类型
+    Model           string  // 使用的 LLM 模型
+    PromptTokens    int     // 输入 token 数
+    CompletionTokens int    // 输出 token 数
+    ResponseTimeMs  int64   // 响应时间 (毫秒)
+}</code></pre></div>
+<p>这些数据可用于：</p>
+<ul><li>成本分析（token 消耗）</li><li>性能监控（响应时间）</li><li>使用趋势分析</li></ul>
+<hr>
+<h2 id="7-权限与数据隔离"><a class="anchor" href="#7-权限与数据隔离" aria-hidden="true">#</a>7. 权限与数据隔离</h2>
+<h3 id="71-工厂级作用域"><a class="anchor" href="#71-工厂级作用域" aria-hidden="true">#</a>7.1 工厂级作用域</h3>
+<p><code>PolicyService</code> 实现了严格的工厂级数据隔离：</p>
+<div class="code-wrap"><pre><code>Admin 用户
+    └── 可以访问所有工厂的数据
+
+其他角色用户
+    └── 只能访问自己所属工厂 (factory_id) 的数据
+        └── 请求其他工厂数据 → FORBIDDEN_SCOPE 错误
+
+无工厂绑定的非 Admin 用户
+    └── 完全拒绝访问</code></pre></div>
+<h3 id="72-双重防线"><a class="anchor" href="#72-双重防线" aria-hidden="true">#</a>7.2 双重防线</h3>
+<ol><li><strong>Policy 层</strong>：在 Service 入口处校验 <code>ValidateScope()</code></li><li><strong>Tool 层</strong>：每个 Tool 内部的 <code>checkPermission()</code> 方法</li></ol>
+<div class="code-wrap"><span class="code-lang">go</span><pre><code>// Tool 层的权限检查示例
+func (t *RepairTool) checkPermission(equipmentID uint, user model.User) error {
+    if user.Role == &quot;admin&quot; || user.FactoryID == nil {
+        return nil
+    }
+    // 检查设备是否属于用户所在工厂
+    e, _ := repo.GetByID(equipmentID)
+    if e.Workshop.FactoryID != *user.FactoryID {
+        return fmt.Errorf(&quot;access denied: equipment belongs to another factory&quot;)
+    }
+    return nil
+}</code></pre></div>
+<h3 id="73-证据链追溯"><a class="anchor" href="#73-证据链追溯" aria-hidden="true">#</a>7.3 证据链追溯</h3>
+<p>每个分析产出物（<code>AgentArtifact</code>）都通过 <code>AgentEvidenceLink</code> 关联到具体的数据源：</p>
+<div class="code-wrap"><pre><code>AgentArtifact (分析报告)
+    │
+    ├── AgentEvidenceLink: type=&quot;knowledge&quot;, source_table=&quot;knowledge_articles&quot;, source_id=42
+    ├── AgentEvidenceLink: type=&quot;manual&quot;, source_table=&quot;equipment_manual_chunks&quot;, source_id=15
+    └── AgentEvidenceLink: type=&quot;repair_record&quot;, source_table=&quot;repair_orders&quot;, source_id=201</code></pre></div>
+<p>这确保了&quot;每个结论都有据可查&quot;，用户可以追溯到原始数据。</p>
+<hr>
+<h2 id="8-api-参考"><a class="anchor" href="#8-api-参考" aria-hidden="true">#</a>8. API 参考</h2>
+<h3 id="81-对话-api"><a class="anchor" href="#81-对话-api" aria-hidden="true">#</a>8.1 对话 API</h3>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>端点</th><th>说明</th></tr></thead><tbody><tr><td>POST</td><td><code>/agent/chat</code></td><td>发送对话消息</td></tr><tr><td>GET</td><td><code>/agent/conversations</code></td><td>会话列表</td></tr><tr><td>GET</td><td><code>/agent/conversations/:id</code></td><td>会话详情（含消息）</td></tr></tbody></table></div>
+<p><strong>Chat 请求体：</strong></p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;conversation_id&quot;: 1,           // 可选，不传则创建新会话
+  &quot;message&quot;: &quot;分析 CNC-001 的健康状态&quot;,
+  &quot;context&quot;: { &quot;page&quot;: &quot;equipment_detail&quot; },  // 可选，补充上下文
+  &quot;system_prompt&quot;: &quot;...&quot;          // 可选，自定义系统提示词
+}</code></pre></div>
+<p><strong>Chat 响应：</strong></p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;conversation_id&quot;: 1,
+  &quot;reply&quot;: &quot;根据分析，CNC-001 当前健康评分为 72 分...&quot;,
+  &quot;trace_id&quot;: &quot;tr_abc123&quot;,
+  &quot;artifact_id&quot;: 42,
+  &quot;suggested_actions&quot;: [&quot;查看维修历史&quot;, &quot;创建保养计划&quot;]
+}</code></pre></div>
+<h3 id="82-分析-api"><a class="anchor" href="#82-分析-api" aria-hidden="true">#</a>8.2 分析 API</h3>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>端点</th><th>说明</th></tr></thead><tbody><tr><td>POST</td><td><code>/agent/maintenance/recommend</code></td><td>保养优化建议</td></tr><tr><td>POST</td><td><code>/agent/audit/repair</code></td><td>维修合理性审计</td></tr><tr><td>POST</td><td><code>/agent/audit/maintenance</code></td><td>保养计划审计</td></tr><tr><td>POST</td><td><code>/agent/analyze</code></td><td>通用分析</td></tr><tr><td>GET</td><td><code>/agent/equipment/:id/prediction</code></td><td>设备预测（RUL+TCO+症状）</td></tr></tbody></table></div>
+<h3 id="83-知识与技能-api"><a class="anchor" href="#83-知识与技能-api" aria-hidden="true">#</a>8.3 知识与技能 API</h3>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>端点</th><th>说明</th></tr></thead><tbody><tr><td>GET</td><td><code>/agent/knowledges</code></td><td>知识列表</td></tr><tr><td>PUT</td><td><code>/agent/knowledge/:id/status</code></td><td>审核知识</td></tr><tr><td>GET</td><td><code>/agent/skills</code></td><td>技能列表</td></tr><tr><td>POST</td><td><code>/agent/skills</code></td><td>创建技能</td></tr><tr><td>GET</td><td><code>/agent/skills/:id</code></td><td>技能详情</td></tr><tr><td>PUT</td><td><code>/agent/skills/:id</code></td><td>更新技能</td></tr></tbody></table></div>
+<h3 id="84-外部-agent-api"><a class="anchor" href="#84-外部-agent-api" aria-hidden="true">#</a>8.4 外部 Agent API</h3>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>端点</th><th>说明</th></tr></thead><tbody><tr><td>GET</td><td><code>/agent/tools</code></td><td>工具发现</td></tr><tr><td>POST</td><td><code>/agent/tools/call</code></td><td>工具调用</td></tr><tr><td>POST</td><td><code>/agent/subscribe</code></td><td>推送订阅</td></tr><tr><td>GET</td><td><code>/agent/subscriptions</code></td><td>订阅列表</td></tr></tbody></table></div>
+<h3 id="85-会话历史-api"><a class="anchor" href="#85-会话历史-api" aria-hidden="true">#</a>8.5 会话历史 API</h3>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>端点</th><th>说明</th></tr></thead><tbody><tr><td>GET</td><td><code>/agent/sessions</code></td><td>会话列表</td></tr><tr><td>GET</td><td><code>/agent/sessions/:id</code></td><td>会话详情</td></tr><tr><td>GET</td><td><code>/agent/artifacts/:id</code></td><td>产出物详情</td></tr></tbody></table></div>
+<h3 id="86-统一响应格式"><a class="anchor" href="#86-统一响应格式" aria-hidden="true">#</a>8.6 统一响应格式</h3>
+<p><strong>成功响应 (<code>AgentResponseEnvelope</code>)：</strong></p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;success&quot;: true,
+  &quot;trace_id&quot;: &quot;tr_abc123&quot;,
+  &quot;language&quot;: &quot;zh&quot;,
+  &quot;scenario&quot;: &quot;maintenance_recommendation&quot;,
+  &quot;scope_summary&quot;: { &quot;factory_id&quot;: 1 },
+  &quot;summary&quot;: &quot;建议缩短保养周期...&quot;,
+  &quot;risk_level&quot;: &quot;medium&quot;,
+  &quot;artifact_id&quot;: 42,
+  &quot;evidence_count&quot;: 3,
+  &quot;data&quot;: { ... }
+}</code></pre></div>
+<p><strong>错误响应 (<code>AgentErrorEnvelope</code>)：</strong></p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;success&quot;: false,
+  &quot;trace_id&quot;: &quot;tr_abc123&quot;,
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;FORBIDDEN_SCOPE&quot;,
+    &quot;Message&quot;: &quot;access denied: equipment belongs to another factory&quot;
+  }
+}</code></pre></div>
+<hr>
+<h2 id="9-openclaw-集成ems-skill-接入"><a class="anchor" href="#9-openclaw-集成ems-skill-接入" aria-hidden="true">#</a>9. OpenClaw 集成：EMS Skill 接入</h2>
+<p><a href="https://github.com/siyuan-cn/openclaw" target="_blank" rel="noopener">OpenClaw</a> 是一个开源的 AI Agent 平台，支持通过 Skill 文件接入外部系统。EMS 提供了标准的 Agent Skill 文件，可一键接入 OpenClaw。</p>
+<h3 id="91-安装步骤"><a class="anchor" href="#91-安装步骤" aria-hidden="true">#</a>9.1 安装步骤</h3>
+<ol><li>将 EMS 的 <code>SKILL.md</code>（即 <code>agent-skill.md</code>）文件复制到 OpenClaw 的 <code>./agents/skills/</code> 目录下</li><li>安装路径：<code>./agents/skills/EMS-Cloud/agent-skill.md</code></li></ol>
+<p>安装完成后，OpenClaw 会自动识别该技能：</p>
+<p><img src="assets/openclaw接入图1-技能安装.png" alt="OpenClaw 技能安装" loading="lazy"></p>
+<h3 id="92-配置参数"><a class="anchor" href="#92-配置参数" aria-hidden="true">#</a>9.2 配置参数</h3>
+<p>使用 EMS 技能前，需要配置以下环境参数：</p>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td><code>EMS_BASE_URL</code></td><td>EMS 系统的 API 基础地址</td><td><code>https://ems-317316.xyz/api/v1</code></td></tr><tr><td><code>EMS_API_KEY</code></td><td>EMS 的 API Key（<code>ems_</code> 前缀）</td><td><code>ems_7f8a9b2c...</code></td></tr></tbody></table></div>
+<p>API Key 通过 EMS 前端「AI 集成」页面或 <code>POST /api/v1/auth/apikeys</code> 接口创建（参见 <a href="#31-认证与安全">3.1 认证与安全</a>）。</p>
+<h3 id="93-技能功能"><a class="anchor" href="#93-技能功能" aria-hidden="true">#</a>9.3 技能功能</h3>
+<p>通过 <code>/ems</code> 命令触发，支持三大核心功能：</p>
+<div class="table-wrap"><table><thead><tr><th>功能</th><th>说明</th><th>示例查询</th></tr></thead><tbody><tr><td><strong>设备管理</strong></td><td>按名称/编号查询设备信息，包括 TCO 总成本、运行状态</td><td>&quot;查询 CNC-001 的设备信息&quot;</td></tr><tr><td><strong>事件管理</strong></td><td>查询工厂事件，如故障记录、维护记录</td><td>&quot;最近有哪些故障事件&quot;</td></tr><tr><td><strong>健康度管理</strong></td><td>查询设备健康状态、RUL 预测</td><td>&quot;CNC-001 的健康状态怎么样&quot;</td></tr></tbody></table></div>
+<h3 id="94-使用示例"><a class="anchor" href="#94-使用示例" aria-hidden="true">#</a>9.4 使用示例</h3>
+<p>在 OpenClaw 聊天界面中，可以直接用自然语言与 EMS 交互。以下是一个查询备件库存的实际对话：</p>
+<p><img src="assets/openclaw接入图2-使用示例.png" alt="OpenClaw 使用示例" loading="lazy"></p>
+<p><strong>对话流程：</strong></p>
+<div class="code-wrap"><pre><code>用户: 查备件 SP-001 的库存
+
+EMS Agent (通过 OpenClaw):
+  ✅ 查到了 SP-001 的信息：
+    - 采购单编号: 6205
+    - 工厂: 苏州智威工厂（FAC-SZ）
+    - 当前库存: 87 件
+    - 安全库存: 0 件
+  还需要查询其他备件吗？</code></pre></div>
+<h3 id="95-接入架构"><a class="anchor" href="#95-接入架构" aria-hidden="true">#</a>9.5 接入架构</h3>
+<div class="code-wrap"><pre><code>OpenClaw 用户界面
+    │
+    ├── /ems 命令触发
+    │
+    ▼
+OpenClaw Agent（加载 EMS-Cloud Skill）
+    │
+    ├── 意图识别 → 匹配 Skill 中定义的工具
+    │
+    ▼
+EMS Tool Protocol API
+    │
+    ├── GET  /api/v1/agent/tools          → 工具发现
+    ├── POST /api/v1/agent/tools/call     → 工具调用
+    │
+    ▼
+EMS 后端（认证 + 权限校验 + 数据隔离）
+    │
+    ▼
+返回结果 → OpenClaw 格式化展示</code></pre></div>
+<hr>
+<h2 id="附录技术栈依赖"><a class="anchor" href="#附录技术栈依赖" aria-hidden="true">#</a>附录：技术栈依赖</h2>
+<div class="table-wrap"><table><thead><tr><th>组件</th><th>技术</th><th>说明</th></tr></thead><tbody><tr><td>LLM 客户端</td><td>OpenAI 兼容 API</td><td>支持 SiliconFlow/DeepSeek-V3，超时 60s</td></tr><tr><td>数据库</td><td>PostgreSQL + GORM</td><td>Agent 专属表 10+ 张</td></tr><tr><td>缓存</td><td>Redis</td><td>可选，用于会话缓存</td></tr><tr><td>前端</td><td>Vue 3 + Element Plus</td><td>管理助手 + 集成管理两个页面</td></tr><tr><td>HTTP 框架</td><td>Gin</td><td>统一中间件链</td></tr></tbody></table></div>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/AGENT_INTEGRATION.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

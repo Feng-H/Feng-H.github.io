@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>已知问题 · EAM-Agent 在线手册</title>
+<meta name="description" content="已知问题与限制（2026-12-03） · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="active" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#说明">说明</a><a class="lvl-2" href="#已修复">已修复</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：docs/KNOWN_ISSUES.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="已知问题与限制2026-12-03"><a class="anchor" href="#已知问题与限制2026-12-03" aria-hidden="true">#</a>已知问题与限制（2026-12-03）</h1>
+<p>本文件记录<strong>已在代码中核实</strong>、且<strong>当前仍存在</strong>的问题。每条都给出验证方式，方便下次接手时确认是否仍然存在。修复后移到文末“已修复”段落，不要留在表里。</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>问题</th><th>影响</th><th>验证方式</th></tr></thead><tbody><tr><td>1</td><td><code>docs/AGENT_INTEGRATION.md</code> 中部分示例（工具清单、目录结构）是节选，完整清单以代码与 <a href="api.html#12-agent-工具mcp-ready">API 参考</a> 为准</td><td>文档可能与代码不完全同步</td><td>见 <code>backend/internal/agent/service/agent.go</code> 的 <code>toolRegistry.Register</code></td></tr><tr><td>2</td><td>种子账号和自助申请账号的 <code>must_change_password</code> 默认是 <code>true</code>（模型列默认值）</td><td>公开演示需在种子后显式清标志（见 <a href="deployment.html#11-演示环境内部">部署手册 §11</a>）；生产环境应保留并要求改密</td><td><code>grep -n 'MustChangePassword' backend/internal/model/model.go</code></td></tr></tbody></table></div>
+<h2 id="说明"><a class="anchor" href="#说明" aria-hidden="true">#</a>说明</h2>
+<ul><li>1 是文档精度问题，不影响运行。</li><li>2 是刻意的安全默认，不是缺陷。</li></ul>
+<h2 id="已修复"><a class="anchor" href="#已修复" aria-hidden="true">#</a>已修复</h2>
+<div class="table-wrap"><table><thead><tr><th>原编号</th><th>问题</th><th>修复</th></tr></thead><tbody><tr><td>原 #1 (2026-11-30)</td><td>知识草稿/技能接口判断 <code>manager</code> 角色（系统中不存在）</td><td>改为 <code>supervisor</code>，主管现在可以审核知识草稿与管理技能</td></tr><tr><td>原 #4 (2026-11-30)</td><td>前端 Nginx 上传上限 10 MB</td><td>提高到 50 MB（外层反向代理仍需按部署手册同步调整）</td></tr><tr><td>原 #5 (2026-11-30)</td><td>仓库跟踪了 42 MB 的编译产物 <code>backend/ems-api</code></td><td>已从 git 删除，构建产物统一走 <code>bin/</code></td></tr><tr><td>原 #8 (2026-11-30)</td><td>H5 维修执行页读 <code>route.params.orderId</code>，而任务页传 query</td><td>兼容 <code>?orderId=</code> 与路径参数，页面可正常打开工单</td></tr><tr><td>原 #9 (2026-11-30)</td><td>工单列表对 <code>testing</code> 也显示“审核”，点击会撞状态机 500</td><td>审核按钮只在 <code>confirmed</code> 状态出现</td></tr><tr><td>P0 #2 (2026-11-30)</td><td>后端注册了无 spec 的 <code>/swagger/*any</code> 死路由</td><td>已移除该死路由，统一以 <a href="api.html">API 参考</a> 为唯一真源</td></tr><tr><td>P0 #5 (2026-11-30)</td><td><code>/equipment/statistics</code> 未做工厂过滤</td><td>已接入 <code>authz.Resolve</code> 工厂作用域过滤</td></tr><tr><td>旧 #1 (2026-12-03)</td><td><code>RepairOrderService.AutoAssign</code> 未接入任何路由，且维修工列表为 <code>TODO</code></td><td>已实现在岗维修工负载分配并在 <code>CreateOrder</code>（受 <code>Factory.AutoAssignEnabled</code> 控制）及 <code>POST /api/v1/repair/orders/auto-assign</code> 接入</td></tr><tr><td>旧 #3 (2026-12-03)</td><td>P2 新能力的前端界面与保养领用备件尚未全部上线</td><td>Stage 3 已补齐设备生命周期审批与看板双状态标签、备件申购/跨厂调拨 UI 及保养执行领用备件前后端闭环</td></tr></tbody></table></div>
+<blockquote><p>历史评审报告（<code>agent_review_by_codex*.md</code>）已删除，原文仍可从 git 历史找回。图文操作指南见 https://feng-h.github.io/eam-agent/guide/ 。</p></blockquote>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/KNOWN_ISSUES.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

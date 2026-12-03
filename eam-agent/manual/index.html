@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系统操作手册 · EAM-Agent 在线手册</title>
+<meta name="description" content="EAM-Agent 系统操作手册 · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="active" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="active" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#目录">目录</a><a class="lvl-2" href="#1-系统概览">1. 系统概览</a><a class="lvl-3" href="#11-五个角色">1.1 五个角色</a><a class="lvl-3" href="#12-pc-端与手机端">1.2 PC 端与手机端</a><a class="lvl-3" href="#13-pc-端菜单地图">1.3 PC 端菜单地图</a><a class="lvl-2" href="#2-账号与登录">2. 账号与登录</a><a class="lvl-3" href="#21-登录">2.1 登录</a><a class="lvl-3" href="#22-首次登录改密">2.2 首次登录改密</a><a class="lvl-3" href="#23-在线申请账号">2.3 在线申请账号</a><a class="lvl-3" href="#24-管理员审批与建号">2.4 管理员审批与建号</a><a class="lvl-3" href="#25-手机端">2.5 手机端</a><a class="lvl-2" href="#3-组织与设备台账">3. 组织与设备台账</a><a class="lvl-3" href="#31-组织三级结构">3.1 组织三级结构</a><a class="lvl-3" href="#32-设备类型">3.2 设备类型</a><a class="lvl-3" href="#33-新增设备">3.3 新增设备</a><a class="lvl-3" href="#34-设备正交双状态与生命周期审批">3.4 设备正交双状态与生命周期审批</a><a class="lvl-3" href="#35-二维码">3.5 二维码</a><a class="lvl-3" href="#36-产线布局看板">3.6 产线布局看板</a><a class="lvl-3" href="#37-设备详情">3.7 设备详情</a><a class="lvl-2" href="#4-点检作业">4. 点检作业</a><a class="lvl-3" href="#41-点检模板admin-engineer">4.1 点检模板（admin / engineer）</a><a class="lvl-3" href="#42-点检任务">4.2 点检任务</a><a class="lvl-3" href="#43-现场执行推荐手机">4.3 现场执行（推荐手机）</a><a class="lvl-3" href="#44-ng-自动报修">4.4 NG 自动报修</a><a class="lvl-3" href="#45-查看历史">4.5 查看历史</a><a class="lvl-2" href="#5-维修工单七态闭环">5. 维修工单（七态闭环）</a><a class="lvl-3" href="#51-七态流程图">5.1 七态流程图</a><a class="lvl-3" href="#52-状态与动作对照">5.2 状态与动作对照</a><a class="lvl-3" href="#53-报修">5.3 报修</a><a class="lvl-3" href="#54-派单">5.4 派单</a><a class="lvl-3" href="#541-sla-逾期监控与通知">5.4.1 SLA 逾期监控与通知</a><a class="lvl-3" href="#55-开始维修">5.5 开始维修</a><a class="lvl-3" href="#56-填写维修结果">5.6 填写维修结果</a><a class="lvl-3" href="#57-报修人确认">5.7 报修人确认</a><a class="lvl-3" href="#58-审核与关单">5.8 审核与关单</a><a class="lvl-3" href="#59-转知识库">5.9 转知识库</a><a class="lvl-3" href="#510-手机端差异">5.10 手机端差异</a><a class="lvl-2" href="#6-保养作业">6. 保养作业</a><a class="lvl-3" href="#61-保养计划admin-engineer">6.1 保养计划（admin / engineer）</a><a class="lvl-3" href="#62-生成任务">6.2 生成任务</a><a class="lvl-3" href="#63-执行">6.3 执行</a><a class="lvl-3" href="#64-统计">6.4 统计</a><a class="lvl-2" href="#7-备件管理">7. 备件管理</a><a class="lvl-3" href="#71-备件目录">7.1 备件目录</a><a class="lvl-3" href="#72-工厂库存">7.2 工厂库存</a><a class="lvl-3" href="#73-入库-出库">7.3 入库 / 出库</a><a class="lvl-3" href="#74-消耗与成本">7.4 消耗与成本</a><a class="lvl-3" href="#75-低库存预警">7.5 低库存预警</a><a class="lvl-3" href="#76-备件申购审批入库">7.6 备件申购（审批入库）</a><a class="lvl-3" href="#77-跨厂调拨两步确认">7.7 跨厂调拨（两步确认）</a><a class="lvl-2" href="#8-统计分析管理驾驶舱">8. 统计分析（管理驾驶舱）</a><a class="lvl-3" href="#81-指标定义">8.1 指标定义</a><a class="lvl-3" href="#82-页面结构">8.2 页面结构</a><a class="lvl-3" href="#83-工厂筛选">8.3 工厂筛选</a><a class="lvl-3" href="#84-怎么读">8.4 怎么读</a><a class="lvl-2" href="#9-知识库">9. 知识库</a><a class="lvl-3" href="#91-文章">9.1 文章</a><a class="lvl-3" href="#92-从维修转知识">9.2 从维修转知识</a><a class="lvl-3" href="#93-pdf-技术手册">9.3 PDF 技术手册</a><a class="lvl-2" href="#10-智能运维助手">10. 智能运维助手</a><a class="lvl-3" href="#101-对话">10.1 对话</a><a class="lvl-3" href="#102-技能">10.2 技能</a><a class="lvl-3" href="#103-维修保养审计">10.3 维修/保养审计</a><a class="lvl-3" href="#104-预测性分析">10.4 预测性分析</a><a class="lvl-3" href="#105-知识草稿审核">10.5 知识草稿审核</a><a class="lvl-3" href="#106-使用边界">10.6 使用边界</a><a class="lvl-2" href="#11-agent-外部集成">11. Agent 外部集成</a><a class="lvl-3" href="#111-创建-api-key">11.1 创建 API Key</a><a class="lvl-3" href="#112-调用工具">11.2 调用工具</a><a class="lvl-3" href="#113-mcp-接入">11.3 MCP 接入</a><a class="lvl-3" href="#114-webhook-事件订阅">11.4 Webhook 事件订阅</a><a class="lvl-3" href="#115-human-in-the-loop-提案确认">11.5 Human-in-the-loop 提案确认</a><a class="lvl-2" href="#12-飞书机器人">12. 飞书机器人</a><a class="lvl-3" href="#121-准备">12.1 准备</a><a class="lvl-3" href="#122-在系统里先保存配置">12.2 在系统里先保存配置</a><a class="lvl-3" href="#123-在飞书侧配置">12.3 在飞书侧配置</a><a class="lvl-3" href="#124-绑定账号">12.4 绑定账号</a><a class="lvl-2" href="#13-端到端演练">13. 端到端演练</a><a class="lvl-3" href="#131-新工厂上线管理员">13.1 新工厂上线（管理员）</a><a class="lvl-3" href="#132-一次故障的完整闭环">13.2 一次故障的完整闭环</a><a class="lvl-2" href="#14-常见问题-faq">14. 常见问题 FAQ</a><a class="lvl-2" href="#15-附录状态与账号速查">15. 附录：状态与账号速查</a><a class="lvl-3" href="#151-设备状态">15.1 设备状态</a><a class="lvl-3" href="#152-维修状态">15.2 维修状态</a><a class="lvl-3" href="#153-点检保养任务状态">15.3 点检/保养任务状态</a><a class="lvl-3" href="#154-账号审批状态">15.4 账号审批状态</a><a class="lvl-3" href="#155-演示账号数据库初始化自动创建密码均为-admin123">15.5 演示账号（数据库初始化自动创建，密码均为 admin123）</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：docs/OPERATIONS_MANUAL.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="eam-agent-系统操作手册"><a class="anchor" href="#eam-agent-系统操作手册" aria-hidden="true">#</a>EAM-Agent 系统操作手册</h1>
+<blockquote><p>适用版本：v1.3（2026-12）</p><p>读者：系统管理员、设备主管、设备工程师、维修工、操作工、实施与培训人员</p><p>配套文档：<a href="deployment.html">部署与运维</a> · <a href="api.html">API 参考</a> · <a href="mcp.html">MCP 接入</a> · <a href="glossary.html">术语表</a></p></blockquote>
+<p>本手册按&quot;角色 + 业务场景&quot;组织，每一步都对应系统里的真实菜单和按钮。新同事按第 2 章登录、第 13 章做一遍端到端演练，即可上手。</p>
+<hr>
+<h2 id="目录"><a class="anchor" href="#目录" aria-hidden="true">#</a>目录</h2>
+<ol><li><a href="#1-系统概览">系统概览</a></li><li><a href="#2-账号与登录">账号与登录</a></li><li><a href="#3-组织与设备台账">组织与设备台账</a></li><li><a href="#4-点检作业">点检作业</a></li><li><a href="#5-维修工单七态闭环">维修工单（七态闭环）</a></li><li><a href="#6-保养作业">保养作业</a></li><li><a href="#7-备件管理">备件管理</a></li><li><a href="#8-统计分析管理驾驶舱">统计分析（管理驾驶舱）</a></li><li><a href="#9-知识库">知识库</a></li><li><a href="#10-智能运维助手">智能运维助手</a></li><li><a href="#11-agent-外部集成">Agent 外部集成</a></li><li><a href="#12-飞书机器人">飞书机器人</a></li><li><a href="#13-端到端演练">端到端演练</a></li><li><a href="#14-常见问题-faq">常见问题 FAQ</a></li><li><a href="#15-附录状态与账号速查">附录：状态与账号速查</a></li></ol>
+<hr>
+<h2 id="1-系统概览"><a class="anchor" href="#1-系统概览" aria-hidden="true">#</a>1. 系统概览</h2>
+<p>EAM-Agent 是面向集团多工厂的设备全生命周期管理平台，覆盖 <strong>台账 → 点检 → 维修 → 保养 → 备件 → 知识 → 分析 → AI 助手</strong> 的完整闭环，约 5 万台设备、10+ 基地、40+ 工厂的规模。</p>
+<h3 id="11-五个角色"><a class="anchor" href="#11-五个角色" aria-hidden="true">#</a>1.1 五个角色</h3>
+<div class="table-wrap"><table><thead><tr><th>角色</th><th>等级</th><th>典型职责</th><th>数据范围</th></tr></thead><tbody><tr><td><code>operator</code> 操作工</td><td>1</td><td>日常点检、一级保养、现场报修</td><td>仅本人经手的设备与任务</td></tr><tr><td><code>maintenance</code> 维修工</td><td>2</td><td>接单维修、二级保养、领用备件、填写维修记录</td><td>所属工厂</td></tr><tr><td><code>engineer</code> 设备工程师</td><td>3</td><td>建点检/保养模板与计划、审核维修、维护知识库</td><td>所属工厂（可多厂）</td></tr><tr><td><code>supervisor</code> 设备主管</td><td>4</td><td>看报表与驾驶舱、监控设备状态、分析 OEE</td><td>所属工厂（可多厂）</td></tr><tr><td><code>admin</code> 系统管理员</td><td>5</td><td>组织架构、账号审批、基础数据、全局配置</td><td>全部工厂</td></tr></tbody></table></div>
+<blockquote><p>权限是&quot;等级 + 工厂&quot;双重约束：等级决定能做什么，工厂归属决定能看谁的数据。<code>admin</code> 不受工厂限制。</p></blockquote>
+<h3 id="12-pc-端与手机端"><a class="anchor" href="#12-pc-端与手机端" aria-hidden="true">#</a>1.2 PC 端与手机端</h3>
+<p>系统有 <strong>两套独立界面</strong>，共用一套后端与权限：</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>入口</th><th>技术栈</th><th>说明</th></tr></thead><tbody><tr><td>管理、制表、看板</td><td><code>http://&lt;域名&gt;/</code></td><td>Element Plus</td><td>桌面浏览器（顶部铃铛查看站内通知）</td></tr><tr><td>现场作业</td><td><code>http://&lt;域名&gt;/h5</code></td><td>Vant</td><td>手机浏览器 / 微信内（含 <code>/h5/notifications</code> 消息中心）</td></tr></tbody></table></div>
+<p>用手机访问 PC 地址时会自动跳转到对应的 H5 页面（如 <code>/dashboard → /h5</code>、<code>/equipment → /h5/equipment</code>）。</p>
+<h3 id="13-pc-端菜单地图"><a class="anchor" href="#13-pc-端菜单地图" aria-hidden="true">#</a>1.3 PC 端菜单地图</h3>
+<div class="table-wrap"><table><thead><tr><th>菜单</th><th>路径</th><th>可见角色</th></tr></thead><tbody><tr><td>首页</td><td><code>/dashboard</code></td><td>全部</td></tr><tr><td>设备台账（含生命周期审批）</td><td><code>/equipment</code></td><td>全部</td></tr><tr><td>产线布局看板</td><td><code>/layout</code></td><td>全部（编辑布局：admin、supervisor、engineer）</td></tr><tr><td>组织架构 → 组织管理 / 人员管理</td><td><code>/organization</code>、<code>/organization/users</code></td><td>组织管理：admin、engineer；人员管理：admin</td></tr><tr><td>点检管理 → 点检模板 / 点检任务</td><td><code>/inspection/templates</code>、<code>/inspection/tasks</code></td><td>模板：admin、engineer；任务：全部</td></tr><tr><td>维修管理 → 维修工单</td><td><code>/repair/orders</code></td><td>全部</td></tr><tr><td>保养管理 → 保养计划 / 保养任务</td><td><code>/maintenance/plans</code>、<code>/maintenance/tasks</code></td><td>计划：admin、engineer；任务：全部</td></tr><tr><td>备件管理（含申购 / 跨厂调拨）</td><td><code>/spareparts</code></td><td>全部</td></tr><tr><td>统计分析</td><td><code>/analytics</code></td><td>全部</td></tr><tr><td>知识库</td><td><code>/knowledge</code></td><td>全部</td></tr><tr><td>智能运维 → 管理助手（含提案审批）/ Agent 集成</td><td><code>/agent/assistant</code>、<code>/agent/integration</code></td><td>全部</td></tr><tr><td>飞书机器人配置</td><td><code>/user/lark</code></td><td>全部（配置各自的机器人）</td></tr></tbody></table></div>
+<hr>
+<h2 id="2-账号与登录"><a class="anchor" href="#2-账号与登录" aria-hidden="true">#</a>2. 账号与登录</h2>
+<h3 id="21-登录"><a class="anchor" href="#21-登录" aria-hidden="true">#</a>2.1 登录</h3>
+<ol><li>打开 <code>http://&lt;域名&gt;/login</code>。</li><li>输入用户名与密码，点击 <strong>登录</strong>。</li><li>登录后进入首页；手机访问会自动进入 H5 工作台。</li></ol>
+<p>登录成功后前端保存 JWT，之后的请求自动携带；Token 过期会跳回登录页。</p>
+<h3 id="22-首次登录改密"><a class="anchor" href="#22-首次登录改密" aria-hidden="true">#</a>2.2 首次登录改密</h3>
+<ul><li><code>User.MustChangePassword</code> 的列默认值是 <code>true</code>（见 <code>backend/internal/model/model.go</code>）。因此新建账号——包括初始化写入的演示账号——登录后都会被强制跳到 <code>/change-password</code>，改完才能进系统。</li><li><strong>生产环境部署完成后，请第一时间修改 <code>admin</code> 密码。</strong></li><li>对外演示站点通常把公开账号的该标志清掉，否则访客一登录就被迫改掉共享密码（见 <a href="deployment.html#11-演示环境内部">部署手册 §11</a>）。</li></ul>
+<p>改密入口：登录后右上角个人菜单，或直接访问 <code>/change-password</code>。新密码至少 6 位。</p>
+<h3 id="23-在线申请账号"><a class="anchor" href="#23-在线申请账号" aria-hidden="true">#</a>2.3 在线申请账号</h3>
+<ol><li>在登录页点击 <strong>在线申请加入</strong>。</li><li>填写：用户名、姓名、手机号（可选）、申请岗位、密码。</li><li>可自助申请的岗位只有 <strong>操作工（operator）</strong> 和 <strong>维修工（maintenance）</strong>；工程师、主管、管理员由管理员直接创建。</li><li>提交后提示&quot;申请提交成功，请联系系统管理员通过审核&quot;。</li></ol>
+<h3 id="24-管理员审批与建号"><a class="anchor" href="#24-管理员审批与建号" aria-hidden="true">#</a>2.4 管理员审批与建号</h3>
+<p>进入 <strong>组织架构 → 人员管理</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th>操作</th><th>说明</th></tr></thead><tbody><tr><td>待审批列表</td><td>查看 <code>approval_status = pending</code> 的申请</td></tr><tr><td>通过 / 驳回</td><td>通过后账号才能登录</td></tr><tr><td>新增用户</td><td>可直接创建任意角色账号</td></tr><tr><td>编辑用户</td><td>改姓名、角色、所属工厂、启用/停用</td></tr><tr><td>分配工厂</td><td>给需要跨厂查看的用户（主管、工程师）绑定多个工厂</td></tr></tbody></table></div>
+<blockquote><p>一个用户有一个&quot;主工厂&quot;（<code>factory_id</code>），另可通过&quot;工厂列表&quot;获得多个工厂的访问权。驾驶舱与列表都按这个范围过滤。</p></blockquote>
+<h3 id="25-手机端"><a class="anchor" href="#25-手机端" aria-hidden="true">#</a>2.5 手机端</h3>
+<p>直接访问 <code>http://&lt;域名&gt;/h5</code>。底部导航为 <strong>首页 / 任务 / 我的</strong>；首页提供&quot;待点检、待保养、待维修&quot;三个数字卡片和四个快捷入口：</p>
+<ul><li><strong>设备点检</strong> → 扫码执行</li><li><strong>故障报修</strong> → 现场报修</li><li><strong>保养任务</strong> → 保养执行</li><li><strong>维修执行</strong> → 接单维修</li></ul>
+<p>辅助查询：知识库、统计分析、我的设备、备件库存。</p>
+<hr>
+<h2 id="3-组织与设备台账"><a class="anchor" href="#3-组织与设备台账" aria-hidden="true">#</a>3. 组织与设备台账</h2>
+<h3 id="31-组织三级结构"><a class="anchor" href="#31-组织三级结构" aria-hidden="true">#</a>3.1 组织三级结构</h3>
+<div class="code-wrap"><pre><code>基地 Base → 工厂 Factory → 车间 Workshop → 设备 Equipment</code></pre></div>
+<p>数据隔离以 <strong>工厂</strong> 为单位；设备通过所属车间间接归属工厂。建厂顺序必须是：先建基地，再建工厂，最后建车间。</p>
+<p><strong>组织管理</strong>（<code>/organization</code>，admin / engineer）：</p>
+<ol><li>新增基地（编码 + 名称）。</li><li>在基地下新增工厂（编码 + 名称）。</li><li>在工厂下新增车间。</li><li>删除前确认没有下级数据与设备，否则会被拒绝。</li></ol>
+<h3 id="32-设备类型"><a class="anchor" href="#32-设备类型" aria-hidden="true">#</a>3.2 设备类型</h3>
+<p>设备类型决定这台设备用哪套 <strong>点检模板</strong> 和 <strong>保养计划</strong>。</p>
+<ul><li>路径：设备台账页的类型管理入口，或编辑设备时选择。</li><li>已被设备引用的类型不能删除。</li></ul>
+<h3 id="33-新增设备"><a class="anchor" href="#33-新增设备" aria-hidden="true">#</a>3.3 新增设备</h3>
+<p>设备台账页 → <strong>新增设备</strong>，必填与关键字段：</p>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody><tr><td>设备编码 / 名称</td><td>唯一标识与显示名</td></tr><tr><td>设备类型</td><td>决定点检/保养模板</td></tr><tr><td>所属车间</td><td>决定归属工厂</td></tr><tr><td>规格型号、生产厂家、出厂日期</td><td>档案信息</td></tr><tr><td>责任维修工</td><td>该设备的推荐接单人（派单时参考，不会自动派单）</td></tr><tr><td>采购价格、残值、服务寿命</td><td>财务与 TCO 计算</td></tr><tr><td>停机小时损失</td><td>RUL/停机损失核算</td></tr><tr><td>状态</td><td>默认 <code>running</code></td></tr></tbody></table></div>
+<h3 id="34-设备正交双状态与生命周期审批"><a class="anchor" href="#34-设备正交双状态与生命周期审批" aria-hidden="true">#</a>3.4 设备正交双状态与生命周期审批</h3>
+<p>系统将设备状态拆分为两条正交轴（详见 <a href="adr-0002.html">ADR-0002</a>）：</p>
+<p><strong>1）运行状态（<code>status</code>）</strong></p>
+<div class="table-wrap"><table><thead><tr><th>值</th><th>界面含义</th><th>如何进入</th></tr></thead><tbody><tr><td><code>running</code></td><td>运行中</td><td>新增默认；启封；维修审核通过</td></tr><tr><td><code>stopped</code></td><td>停机 / 封存</td><td>停机或封存</td></tr><tr><td><code>maintenance</code></td><td>维修中</td><td>报修/开始维修后由工单驱动</td></tr><tr><td><code>scrapped</code></td><td>已报废</td><td>报废审批通过，不可逆</td></tr></tbody></table></div>
+<p><strong>2）生命周期阶段（<code>lifecycle_phase</code>）</strong></p>
+<div class="table-wrap"><table><thead><tr><th>值</th><th>含义</th><th>说明</th></tr></thead><tbody><tr><td><code>commissioning</code></td><td>验收中</td><td>新设备进厂验收阶段</td></tr><tr><td><code>in_service</code></td><td>正常在役</td><td>通过验收投入生产；可生成日常点检/保养任务</td></tr><tr><td><code>mothballed</code></td><td>已封存</td><td>暂停自动生成点检/保养任务</td></tr><tr><td><code>scrapped</code></td><td>已报废</td><td>终止生命周期（不可逆），禁止新建工单</td></tr></tbody></table></div>
+<p><strong>生命周期审批流程</strong>：在 PC 端 <code>/equipment</code> 切换到 <strong>生命周期审批</strong> 页签（或对单台设备点击“生命周期申请”），<code>admin / supervisor / engineer</code> 可发起验收、跨车间/跨厂调拨、封存、启封、报废单据；<strong><code>admin / supervisor</code></strong> 批准后系统在事务内同步更新设备阶段与目标车间，驳回则原状态不变。</p>
+<h3 id="35-二维码"><a class="anchor" href="#35-二维码" aria-hidden="true">#</a>3.5 二维码</h3>
+<ul><li>每台设备有唯一二维码，内容是该设备的二维码编码（扫描后查设备）。</li><li>设备详情页可 <strong>查看/下载二维码</strong>（PNG，Base64 接口返回）。</li><li>打印后贴在设备上，现场用手机扫码即可直接进入点检/报修。</li><li>二维码的跳转基地址由环境变量 <code>EMS_APP_QR_CODE_BASE_URL</code> 控制，换域名后要同步修改。</li></ul>
+<h3 id="36-产线布局看板"><a class="anchor" href="#36-产线布局看板" aria-hidden="true">#</a>3.6 产线布局看板</h3>
+<p>路径：左侧菜单 <strong>基础功能 → 产线布局</strong>（<code>/layout</code>）。</p>
+<ul><li>顶部可选择工厂与<strong>生命周期阶段</strong>筛选；下方按车间（工序）横向排列，点击某个车间即切换画布。</li><li>画布上的每张卡片是一台设备，卡片左边框与圆点表示运行状态（绿色运行中、橙色维修中、灰色停机/封存、红色已报废），右上角同时展示生命周期徽标（<code>.phase-badge</code>）。</li><li>点设备卡片查看详情（类型、生命周期阶段、责任维修工、二维码），可跳转到设备详情页。</li><li><strong>admin / supervisor / engineer</strong> 可点&quot;编辑布局&quot;后直接拖动卡片调整摆放位置，松手自动保存到该设备的 <code>position_x / position_y</code>；没有设置过坐标的设备会按编号自动排布。</li><li>这是设备视角的布局看板，不包含生产订单/工位执行等 MES 能力（见 <a href="adr-0001.html">ADR 0001</a>）。</li></ul>
+<h3 id="37-设备详情"><a class="anchor" href="#37-设备详情" aria-hidden="true">#</a>3.7 设备详情</h3>
+<p>详情页汇总：基础档案、位置、责任维修工、财务字段、当前状态、二维码，以及关联的点检/维修/保养记录。分析页和智能助手的入口也在这里。</p>
+<hr>
+<h2 id="4-点检作业"><a class="anchor" href="#4-点检作业" aria-hidden="true">#</a>4. 点检作业</h2>
+<h3 id="41-点检模板admin-engineer"><a class="anchor" href="#41-点检模板admin-engineer" aria-hidden="true">#</a>4.1 点检模板（admin / engineer）</h3>
+<p>路径：<strong>点检管理 → 点检模板</strong>。</p>
+<ol><li>新增模板：名称 + 绑定设备类型。</li><li>在模板下添加检查项：名称、方法（目视/仪表/耳听…）、判定标准、顺序。</li><li>同一设备类型通常一套日常点检模板；模板项可编辑、删除。</li></ol>
+<h3 id="42-点检任务"><a class="anchor" href="#42-点检任务" aria-hidden="true">#</a>4.2 点检任务</h3>
+<p>任务列表（<code>/inspection/tasks</code>）显示：任务编号、设备、执行人、计划日期、状态、结果统计。</p>
+<ul><li>状态：<code>pending</code> 待执行 → 执行后完成。</li><li>支持按状态、日期、设备筛选；顶部有&quot;待执行、今日完成、完成率&quot;等统计。</li></ul>
+<h3 id="43-现场执行推荐手机"><a class="anchor" href="#43-现场执行推荐手机" aria-hidden="true">#</a>4.3 现场执行（推荐手机）</h3>
+<p>手机 H5 → <strong>设备点检</strong>（或任务列表点 <strong>执行</strong>），流程：</p>
+<ol><li><strong>扫码</strong>：对准设备二维码；扫不出来时可手动输入二维码编码。</li><li><strong>开始</strong>：系统校验二维码与设备匹配，记录 <strong>GPS 坐标</strong> 与开始时间，状态变为进行中。</li><li><strong>逐项判定</strong>：每个检查项点 <strong>OK / NG</strong>；NG 项可填写备注、拍照。</li><li><strong>提交</strong>：显示本次 OK/NG 数量与 NG 项清单。</li></ol>
+<blockquote><p>GPS 是&quot;真实到场&quot;的证据：点检开始时如果拿不到定位，系统仍允许继续，但建议现场开启定位权限。</p></blockquote>
+<h3 id="44-ng-自动报修"><a class="anchor" href="#44-ng-自动报修" aria-hidden="true">#</a>4.4 NG 自动报修</h3>
+<p>提交点检时只要存在 <strong>NG 项</strong>，系统自动创建一张维修工单：</p>
+<ul><li>自动带出设备、故障描述（含 NG 项）、报修人；</li><li>设备状态转为 <code>maintenance</code>；</li><li>工单状态为 <code>pending</code>（待派单），进入第 5 章流程。</li></ul>
+<p>这是&quot;假点检&quot;治理的关键：NG 无法只留在点检记录里。</p>
+<h3 id="45-查看历史"><a class="anchor" href="#45-查看历史" aria-hidden="true">#</a>4.5 查看历史</h3>
+<p>任务列表点 <strong>详情</strong> 可看到每个检查项的结果、执行人、开始/完成时间与 GPS。已完成记录不能修改。</p>
+<hr>
+<h2 id="5-维修工单七态闭环"><a class="anchor" href="#5-维修工单七态闭环" aria-hidden="true">#</a>5. 维修工单（七态闭环）</h2>
+<p>维修是全系统最严格的流程：<strong>七个状态、逐级流转、任何接口都不能跳步</strong>。状态定义集中在后端 <code>internal/repairflow</code>，前后端共用一套中文词表。</p>
+<h3 id="51-七态流程图"><a class="anchor" href="#51-七态流程图" aria-hidden="true">#</a>5.1 七态流程图</h3>
+<div class="code-wrap"><pre><code>pending ──派单──▶ assigned ──开始维修──▶ in_progress
+                                            │
+                          ┌─────────────────┴─────────────────┐
+                          │ 提交维修结果(走测试)               │ 直接提交(无需测试)
+                          ▼                                   ▼
+                       testing ──报修人确认──▶ confirmed ◀──────┘
+                          │                        │
+                    报修人驳回                审核通过
+                          ▼                        ▼
+                     in_progress               audited ──关单──▶ closed
+                                                   │
+                                              审核驳回
+                                                   ▼
+                                              in_progress</code></pre></div>
+<h3 id="52-状态与动作对照"><a class="anchor" href="#52-状态与动作对照" aria-hidden="true">#</a>5.2 状态与动作对照</h3>
+<div class="table-wrap"><table><thead><tr><th>当前状态</th><th>界面名称</th><th>可执行动作</th><th>操作角色</th><th>下一状态</th></tr></thead><tbody><tr><td><code>pending</code></td><td>待派单</td><td>派单</td><td>工程师 / 主管 / 管理员（组织约定）</td><td><code>assigned</code></td></tr><tr><td><code>assigned</code></td><td>已派单</td><td>开始维修</td><td>被指派的维修工</td><td><code>in_progress</code></td></tr><tr><td><code>in_progress</code></td><td>维修中</td><td>提交维修结果</td><td>维修工</td><td><code>testing</code> 或 <code>confirmed</code></td></tr><tr><td><code>testing</code></td><td>待测试</td><td>报修人确认通过 / 驳回</td><td>报修人</td><td><code>confirmed</code> / <code>in_progress</code></td></tr><tr><td><code>confirmed</code></td><td>待审核</td><td>审核通过 / 驳回</td><td>admin、engineer、supervisor</td><td><code>audited</code> / <code>in_progress</code></td></tr><tr><td><code>audited</code></td><td>已审核</td><td>审核动作一步完成关单</td><td>同上</td><td><code>closed</code></td></tr><tr><td><code>closed</code></td><td>已关闭</td><td>转知识库、查看</td><td>—</td><td>终态</td></tr></tbody></table></div>
+<blockquote><p>审核通过时系统在同一次操作里完成 <code>confirmed → audited → closed</code>，并把设备状态改回 <code>running</code>。这是唯一会把设备恢复运行的节点。</p></blockquote>
+<h3 id="53-报修"><a class="anchor" href="#53-报修" aria-hidden="true">#</a>5.3 报修</h3>
+<p>PC：维修工单页 → <strong>报修</strong>（或在设备详情页报修）；H5：首页 → <strong>故障报修</strong>。</p>
+<p>填写：</p>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody><tr><td>设备</td><td>可按编码/名称搜索</td></tr><tr><td>故障描述</td><td>必填，写清现象、部位、发生条件</td></tr><tr><td>故障代码</td><td>可选，便于统计</td></tr><tr><td>优先级</td><td>高 / 中 / 低（1/2/3）</td></tr><tr><td>故障照片</td><td>可选，建议现场拍</td></tr></tbody></table></div>
+<p>提交后工单为 <code>pending</code>，设备进入 <code>maintenance</code>。</p>
+<h3 id="54-派单"><a class="anchor" href="#54-派单" aria-hidden="true">#</a>5.4 派单</h3>
+<p>工单列表点 <strong>派单</strong>（admin / supervisor / engineer），选择维修工。派单是人工动作：</p>
+<ul><li>下拉列表列出 admin、engineer、maintenance 角色用户，可按姓名搜索；</li><li>设备档案里的 <strong>责任维修工</strong> 是推荐人选，界面不会自动选中，也不会自动派单；</li><li>被指派人会在 <strong>我的维修任务</strong> / H5 工作台看到该工单。</li></ul>
+<blockquote><p>说明：在 <strong>基础数据 → 组织架构</strong> 开启工厂的 <strong>自动派单</strong> 开关后，新建报修会按“设备责任维修工 → 当前在手未完结工单最少的在岗维修工”自动分派，也可在工单页调用 <strong>自动派单</strong>；无可用维修工或未开启开关时留 <code>pending</code> 进入人工调度池。</p></blockquote>
+<h3 id="541-sla-逾期监控与通知"><a class="anchor" href="#541-sla-逾期监控与通知" aria-hidden="true">#</a>5.4.1 SLA 逾期监控与通知</h3>
+<p>工单创建时按优先级自动计算响应截止时间（<code>response_deadline</code>）与修复截止时间（<code>repair_deadline</code>）：</p>
+<ul><li>列表页展示 SLA 倒计时或逾期标识（已响应逾期 / 已修复逾期）；</li><li>后台定时扫描触发 SLA 升级通知（先工厂工程师，再主管），可在 PC 顶部铃铛或 H5 <code>/h5/notifications</code> 查看并直达工单。</li></ul>
+<h3 id="55-开始维修"><a class="anchor" href="#55-开始维修" aria-hidden="true">#</a>5.5 开始维修</h3>
+<p>维修工在 PC 工单页点 <strong>执行</strong>，或 H5 → <strong>维修执行</strong> → 选中工单 → <strong>开始维修</strong>。</p>
+<ul><li>记录开始时间与 GPS；</li><li>状态 <code>assigned → in_progress</code>；</li><li>设备保持 <code>maintenance</code>。</li></ul>
+<h3 id="56-填写维修结果"><a class="anchor" href="#56-填写维修结果" aria-hidden="true">#</a>5.6 填写维修结果</h3>
+<p>在 <strong>维修执行</strong> 对话框填写：</p>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody><tr><td>解决方案</td><td>必填，写清排查过程与处理办法</td></tr><tr><td>实际工时</td><td>用于成本与 MTTR</td></tr><tr><td>备件消耗</td><td>从备件库选择，记录数量</td></tr><tr><td>备件费用 / 人工费用 / 其他费用 / 停机损失</td><td>成本明细</td></tr><tr><td>照片</td><td>维修前后对比</td></tr><tr><td>后续状态</td><td><strong>待测试</strong>（建议）或 <strong>待审核</strong></td></tr></tbody></table></div>
+<p>提交后状态变为 <code>testing</code> 或 <code>confirmed</code>。</p>
+<blockquote><p>备件消耗一定在工单更新之前记录；若中途失败，先核对备件流水，避免&quot;孤儿消耗&quot;。</p></blockquote>
+<h3 id="57-报修人确认"><a class="anchor" href="#57-报修人确认" aria-hidden="true">#</a>5.7 报修人确认</h3>
+<p>状态为 <code>testing</code> 时，报修人（通常是操作工）在工单页/手机上点 <strong>确认</strong>：</p>
+<ul><li><strong>通过</strong> → <code>confirmed</code>（待审核），记录确认时间；</li><li><strong>驳回</strong> → 退回 <code>in_progress</code>，附驳回意见，维修工继续处理。</li></ul>
+<h3 id="58-审核与关单"><a class="anchor" href="#58-审核与关单" aria-hidden="true">#</a>5.8 审核与关单</h3>
+<p>工程师/主管/管理员在工单列表点 <strong>审核</strong>：</p>
+<ul><li><strong>通过</strong>：填审核意见，可微调工时与各项费用；系统完成 <code>audited → closed</code>，设备恢复 <code>running</code>。</li><li><strong>驳回</strong>：退回 <code>in_progress</code>，并清空确认时间，必须重新走确认。</li></ul>
+<p><strong>费用字段</strong>（审核时可调整，计入成本分析）：备件费用、人工费用、其他费用、停机损失、实际工时。</p>
+<h3 id="59-转知识库"><a class="anchor" href="#59-转知识库" aria-hidden="true">#</a>5.9 转知识库</h3>
+<p>已关闭且解决过程有价值的工单，点 <strong>转知识库</strong>，自动带出：</p>
+<ul><li>标题（设备 + 故障）</li><li>故障现象（故障描述）</li><li>原因分析（解决方案）</li><li>标签</li></ul>
+<p>补齐后保存即成为知识库文章，供检索与 RAG 使用。</p>
+<h3 id="510-手机端差异"><a class="anchor" href="#510-手机端差异" aria-hidden="true">#</a>5.10 手机端差异</h3>
+<p>H5 的维修执行只保留现场必需项：开始维修（自动带 GPS）、填写方案与工时/费用、选择&quot;待测试/待审核&quot;、确认与审核提示。复杂筛选、批量操作在 PC 端完成。</p>
+<hr>
+<h2 id="6-保养作业"><a class="anchor" href="#6-保养作业" aria-hidden="true">#</a>6. 保养作业</h2>
+<h3 id="61-保养计划admin-engineer"><a class="anchor" href="#61-保养计划admin-engineer" aria-hidden="true">#</a>6.1 保养计划（admin / engineer）</h3>
+<p>路径：<strong>保养管理 → 保养计划</strong> → <strong>新增计划</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody><tr><td>计划名称</td><td>如&quot;数控机床月度保养&quot;</td></tr><tr><td>设备类型</td><td>同类型设备共用</td></tr><tr><td>周期（天）</td><td>生成任务的间隔</td></tr><tr><td>等级</td><td><strong>一级</strong>（操作工执行）/ <strong>二级</strong>（维修工执行）</td></tr><tr><td>工时</td><td>标准工时，用于统计</td></tr></tbody></table></div>
+<p>计划下维护保养项目：名称、方法、判定标准、顺序。</p>
+<h3 id="62-生成任务"><a class="anchor" href="#62-生成任务" aria-hidden="true">#</a>6.2 生成任务</h3>
+<p>计划列表点 <strong>生成任务</strong>：按周期为每台设备生成 <code>pending</code> 保养任务，指派给对应等级的执行人（一级给操作工，二级给维修工）。</p>
+<p>可重复执行；已生成过的周期不会重复生成。</p>
+<h3 id="63-执行"><a class="anchor" href="#63-执行" aria-hidden="true">#</a>6.3 执行</h3>
+<p>PC：保养任务 → <strong>执行</strong>；H5：保养任务 → 选择任务 → <strong>开始</strong>。</p>
+<ol><li>开始保养：记录开始时间、GPS。</li><li>逐项点 OK / NG，NG 可写备注/拍照。</li><li><strong>领用备件（可选）</strong>：在执行页展开备件选择器，从设备所属工厂可用库存中选择备件与数量。</li><li><strong>完成保养</strong>：提交所有项目；如填写了领用备件，系统会在同一数据库事务内扣减对应工厂库存并写入消耗记录（库存不足时拒绝提交并回滚）。</li></ol>
+<p><strong>NG 自动报修</strong>：与点检一致，含 NG 项的保养会生成维修工单。</p>
+<h3 id="64-统计"><a class="anchor" href="#64-统计" aria-hidden="true">#</a>6.4 统计</h3>
+<p>任务页顶部显示待执行、今日完成、完成率；驾驶舱的&quot;保养完成率&quot;也来自这里。</p>
+<hr>
+<h2 id="7-备件管理"><a class="anchor" href="#7-备件管理" aria-hidden="true">#</a>7. 备件管理</h2>
+<h3 id="71-备件目录"><a class="anchor" href="#71-备件目录" aria-hidden="true">#</a>7.1 备件目录</h3>
+<p>路径：<strong>备件管理</strong>（<code>/spareparts</code>）→ <strong>新增备件</strong>：</p>
+<ul><li>编码、名称、规格、单位</li><li><strong>安全库存</strong>（低于此值触发预警）</li></ul>
+<h3 id="72-工厂库存"><a class="anchor" href="#72-工厂库存" aria-hidden="true">#</a>7.2 工厂库存</h3>
+<p>备件按 <strong>工厂</strong> 分别建库存记录。同一备件在不同工厂的余量互不影响。</p>
+<h3 id="73-入库-出库"><a class="anchor" href="#73-入库-出库" aria-hidden="true">#</a>7.3 入库 / 出库</h3>
+<div class="table-wrap"><table><thead><tr><th>操作</th><th>字段</th><th>权限</th></tr></thead><tbody><tr><td>入库</td><td>备件、工厂、数量、备注</td><td>admin / supervisor / engineer</td></tr><tr><td>出库 / 领用</td><td>备件、工厂、数量、关联维修工单/保养任务、备注</td><td>admin / supervisor / engineer / maintenance</td></tr></tbody></table></div>
+<p>出库数量不能超过当前库存；每次操作都会生成一条 <strong>库存流水</strong>（SparePartTransaction），记录操作人、时间、数量、关联工单或保养任务。</p>
+<h3 id="74-消耗与成本"><a class="anchor" href="#74-消耗与成本" aria-hidden="true">#</a>7.4 消耗与成本</h3>
+<p>维修工单与保养任务里的&quot;备件消耗&quot;会同时：</p>
+<ul><li>扣减对应工厂库存；</li><li>写入消耗记录（SparePartConsumption）；</li><li>计入维修工单备件费用（维修场景）。</li></ul>
+<p>因此维修/保养成本、备件消耗、库存余量三者始终一致。</p>
+<h3 id="75-低库存预警"><a class="anchor" href="#75-低库存预警" aria-hidden="true">#</a>7.5 低库存预警</h3>
+<p>当某工厂某备件余量 ≤ 安全库存时：</p>
+<ul><li>备件页出现低库存标识；</li><li><code>GET /spareparts/alerts</code> 返回预警列表；</li><li>站内消息与 Agent Webhook 推送低库存预警给工厂工程师与主管。</li></ul>
+<h3 id="76-备件申购审批入库"><a class="anchor" href="#76-备件申购审批入库" aria-hidden="true">#</a>7.6 备件申购（审批入库）</h3>
+<p>路径：<strong>备件管理 → 备件申购</strong>：</p>
+<ol><li><strong>发起申购</strong>（<code>admin / supervisor / engineer</code>）：选择目标工厂、备件、数量与申购原因，提交后状态为 <code>pending_approval</code>（待审批）。</li><li><strong>审批</strong>（<code>admin / supervisor</code>）：批准后变为 <code>ordered</code>（已批准待入库），驳回则结束。</li><li><strong>确认收货入库</strong>（<code>admin / supervisor / engineer</code>）：收货后系统在事务内自动增加目标工厂库存并写入入库流水（支持全额或分批收货，收齐后状态转为 <code>received</code>）。</li></ol>
+<h3 id="77-跨厂调拨两步确认"><a class="anchor" href="#77-跨厂调拨两步确认" aria-hidden="true">#</a>7.7 跨厂调拨（两步确认）</h3>
+<p>路径：<strong>备件管理 → 跨厂调拨</strong>：</p>
+<ol><li><strong>发起调拨</strong>（<code>admin / supervisor / engineer</code>）：选择备件、调出工厂、调入工厂与数量；提交时系统原子扣减调出工厂库存，调拨单进入 <code>shipped</code>（在途）。</li><li><strong>确认接收</strong>（<code>admin / supervisor / engineer</code>）：调入工厂确认收货后，系统原子增加调入工厂库存，调拨单变为 <code>received</code>（已接收）。</li></ol>
+<hr>
+<h2 id="8-统计分析管理驾驶舱"><a class="anchor" href="#8-统计分析管理驾驶舱" aria-hidden="true">#</a>8. 统计分析（管理驾驶舱）</h2>
+<p>路径：<strong>统计分析</strong>（<code>/analytics</code>）。</p>
+<h3 id="81-指标定义"><a class="anchor" href="#81-指标定义" aria-hidden="true">#</a>8.1 指标定义</h3>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>含义</th><th>计算口径</th></tr></thead><tbody><tr><td>MTTR</td><td>平均修复时间</td><td>已关闭工单的（完成 − 开始）平均，单位小时</td></tr><tr><td>MTBF</td><td>平均无故障间隔</td><td>统计期总运行时长 ÷ 故障次数</td></tr><tr><td>设备可用率</td><td>可工作时间占比</td><td>基于运行/停机时长</td></tr><tr><td>维修完成率</td><td>已关闭 ÷ 全部工单</td><td>周期内</td></tr><tr><td>点检/保养完成率</td><td>已完成 ÷ 应完成</td><td>周期内</td></tr></tbody></table></div>
+<h3 id="82-页面结构"><a class="anchor" href="#82-页面结构" aria-hidden="true">#</a>8.2 页面结构</h3>
+<ol><li><strong>概览卡片</strong>：设备总数（运行/停机）、MTTR、MTBF、可用率、维修/点检/保养完成率。</li><li><strong>待办</strong>：待执行点检、待处理维修、待执行保养。</li><li><strong>趋势</strong>：近 30 天点检/维修/保养任务对比。</li><li><strong>故障分析</strong>：故障类型分布、TOP 故障设备。</li><li><strong>可靠性排名</strong>：</li></ol>
+<ul><li>MTBF 排名（越高越可靠）</li><li>停机时长排名（越少越好）</li><li>可用性黑榜（评分越低越差）</li></ul>
+<blockquote><p>统计接口有 30 秒的短缓存：刚完成的维修/点检不会立刻反映到驾驶舱，稍等一个时间桶再刷新即可。响应头 <code>X-Analytics-Cache</code> 可用来确认是否命中缓存。</p></blockquote>
+<h3 id="83-工厂筛选"><a class="anchor" href="#83-工厂筛选" aria-hidden="true">#</a>8.3 工厂筛选</h3>
+<ul><li>单工厂用户：自动锁定本厂，不显示选择器。</li><li>多工厂用户：顶部可多选工厂。</li><li>admin：默认全部工厂。</li><li>所有数字都按&quot;当前用户可见工厂&quot;过滤，不会越权。</li></ul>
+<h3 id="84-怎么读"><a class="anchor" href="#84-怎么读" aria-hidden="true">#</a>8.4 怎么读</h3>
+<ul><li>MTTR 上升 + MTBF 下降 → 维修能力或备件供应出现问题，先看 TOP 故障设备与备件预警。</li><li>完成率低但工单不多 → 任务派发或人员覆盖问题。</li><li>停机损失排名靠前的设备 → 进入设备详情看 TCO/RUL，评估大修或退役。</li></ul>
+<hr>
+<h2 id="9-知识库"><a class="anchor" href="#9-知识库" aria-hidden="true">#</a>9. 知识库</h2>
+<p>路径：<strong>知识库</strong>（<code>/knowledge</code>）。</p>
+<h3 id="91-文章"><a class="anchor" href="#91-文章" aria-hidden="true">#</a>9.1 文章</h3>
+<p>字段：标题、设备类型、故障现象、原因分析、解决方案、标签。</p>
+<ul><li><strong>新增知识</strong>：手写经验。</li><li><strong>编辑 / 删除</strong>：维护旧内容。</li><li><strong>搜索</strong>：按关键字检索标题、现象、原因、方案。</li></ul>
+<h3 id="92-从维修转知识"><a class="anchor" href="#92-从维修转知识" aria-hidden="true">#</a>9.2 从维修转知识</h3>
+<p>见 5.9。这是知识沉淀的主路径：真实修过的故障，一键变成可检索案例。</p>
+<h3 id="93-pdf-技术手册"><a class="anchor" href="#93-pdf-技术手册" aria-hidden="true">#</a>9.3 PDF 技术手册</h3>
+<p><strong>PDF 上传</strong> → 选择文件 → <strong>开始上传并分片</strong>：</p>
+<ol><li>后端提取 PDF 文本；</li><li>按段落/页切分成手册分片（ManualChunk）；</li><li>完成后参与混合检索。</li></ol>
+<p>检索权重：专家知识 <strong>1.0</strong>，手册分片 <strong>0.8</strong>。智能助手与 MCP 的 <code>search_manual_knowledge</code> 都走这套混合排序。</p>
+<blockquote><p>大文件解析在后台异步进行，上传成功不代表立刻可检索；稍等后在智能助手里验证。</p></blockquote>
+<hr>
+<h2 id="10-智能运维助手"><a class="anchor" href="#10-智能运维助手" aria-hidden="true">#</a>10. 智能运维助手</h2>
+<p>路径：<strong>智能运维 → 管理助手</strong>（<code>/agent/assistant</code>）。</p>
+<h3 id="101-对话"><a class="anchor" href="#101-对话" aria-hidden="true">#</a>10.1 对话</h3>
+<ul><li>支持多轮对话，会话自动保存，可回看历史。</li><li>可以直接问：&quot;3 号车间哪台设备最该大修？&quot;&quot;给我这台机床的健康评分和剩余寿命。&quot;</li><li>回答会附带 <strong>证据卡片</strong>（工单、点检记录、手册分片等），点开可追溯原始数据。</li></ul>
+<blockquote><p>没配置 LLM API Key 时，助手进入规则/预览模式，只能给结构化数据，不给生成式结论。</p></blockquote>
+<h3 id="102-技能"><a class="anchor" href="#102-技能" aria-hidden="true">#</a>10.2 技能</h3>
+<p>&quot;技能&quot;是预置的分析 SOP（如&quot;设备生命周期经济性分析&quot;&quot;故障根因与可靠性分析&quot;&quot;维保合规与健康度评估&quot;）。</p>
+<ul><li>系统内置若干技能；</li><li>可在界面查看技能步骤与状态；</li><li>对话命中技能时，会按步骤调用工具收集证据再总结。</li></ul>
+<h3 id="103-维修保养审计"><a class="anchor" href="#103-维修保养审计" aria-hidden="true">#</a>10.3 维修/保养审计</h3>
+<ul><li><strong>维修审计</strong>：对指定工单或一段时间内的工单做合规检查（方案是否完整、费用是否异常、是否按时确认/审核）。</li><li><strong>保养审计</strong>：检查计划执行率与保养有效性。</li><li>结论必须引用真实记录，管理员可复核。</li></ul>
+<h3 id="104-预测性分析"><a class="anchor" href="#104-预测性分析" aria-hidden="true">#</a>10.4 预测性分析</h3>
+<div class="table-wrap"><table><thead><tr><th>能力</th><th>说明</th></tr></thead><tbody><tr><td>RUL</td><td>剩余可用寿命（天），基于 MTBF、负载与故障史</td></tr><tr><td>TCO</td><td>总拥有成本 = 维修 + 停机损失 + 折旧</td></tr><tr><td>亚健康</td><td>频发微停、保养无效、MTTR 漂移等征兆</td></tr><tr><td>退役评估</td><td>维修费/资产值 &gt; 40% 观察，&gt; 60% 建议退役</td></tr></tbody></table></div>
+<h3 id="105-知识草稿审核"><a class="anchor" href="#105-知识草稿审核" aria-hidden="true">#</a>10.5 知识草稿审核</h3>
+<p>对话结束后的异步学习会产出&quot;知识草稿&quot;和&quot;技能草稿&quot;，进入审核队列：</p>
+<ul><li>通过 → 正式进入知识库/技能库；</li><li>驳回 → 丢弃。</li></ul>
+<blockquote><p>目前知识草稿与技能管理审核接口对 <code>admin</code> 与 <code>supervisor</code> 开放。</p></blockquote>
+<h3 id="106-使用边界"><a class="anchor" href="#106-使用边界" aria-hidden="true">#</a>10.6 使用边界</h3>
+<ul><li>助手不替代人工决策；涉及安全、停机的操作必须由人确认。</li><li>没有证据的结论视为无效，可要求它&quot;给出数据来源&quot;。</li></ul>
+<hr>
+<h2 id="11-agent-外部集成"><a class="anchor" href="#11-agent-外部集成" aria-hidden="true">#</a>11. Agent 外部集成</h2>
+<p>路径：<strong>智能运维 → Agent 集成</strong>（<code>/agent/integration</code>）。</p>
+<h3 id="111-创建-api-key"><a class="anchor" href="#111-创建-api-key" aria-hidden="true">#</a>11.1 创建 API Key</h3>
+<p><strong>API 密钥</strong> → 创建新密钥：</p>
+<ol><li>填名称；</li><li>选权限范围（Scopes）；</li><li>选有效期（30 天 / 90 天 / 1 年 / 永不过期）；</li><li>保存后 <strong>只显示一次</strong> <code>ems_...</code> 明文，请立即复制。</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Scope</th><th>允许</th></tr></thead><tbody><tr><td><code>read:equipment</code></td><td>设备档案、健康、财务</td></tr><tr><td><code>read:repair</code></td><td>工单、故障统计、维修成本</td></tr><tr><td><code>read:maintenance</code></td><td>保养计划与合规</td></tr><tr><td><code>read:sparepart</code></td><td>备件库存</td></tr><tr><td><code>read:knowledge</code></td><td>知识库与手册检索</td></tr><tr><td><code>read:prediction</code></td><td>RUL、亚健康、TCO、退役建议</td></tr><tr><td><code>write:repair</code></td><td>创建报修、更新进度、关单</td></tr><tr><td><code>read:all</code></td><td>只读全量</td></tr></tbody></table></div>
+<p>密钥安全：</p>
+<ul><li>数据库只存 <strong>SHA-256 哈希</strong>，明文不可找回；</li><li>绑定生成者的角色与工厂，调用时继承其数据边界；</li><li>支持 <strong>每分钟调用频控</strong>（Rate Limit）；</li><li>可随时停用/删除。</li></ul>
+<h3 id="112-调用工具"><a class="anchor" href="#112-调用工具" aria-hidden="true">#</a>11.2 调用工具</h3>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code># 发现工具
+curl -H &quot;X-API-KEY: ems_xxx&quot; https://&lt;域名&gt;/api/v1/agent/tools
+
+# 执行工具
+curl -X POST https://&lt;域名&gt;/api/v1/agent/tools/call \
+  -H &quot;X-API-KEY: ems_xxx&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;name&quot;:&quot;search_equipment&quot;,&quot;arguments&quot;:{&quot;keyword&quot;:&quot;数控机床&quot;}}'</code></pre></div>
+<p>工具清单与参数见 <a href="api.html#agent-工具">API 参考</a> 和 <a href="mcp.html">MCP 接入指南</a>。</p>
+<h3 id="113-mcp-接入"><a class="anchor" href="#113-mcp-接入" aria-hidden="true">#</a>11.3 MCP 接入</h3>
+<ul><li>云端 SSE：<code>https://&lt;域名&gt;/api/v1/mcp/sse</code>（<code>Authorization: Bearer ems_xxx</code>）</li><li>本地 stdio：<code>make mcp-build</code> 生成 <code>bin/eam-mcp</code>，再用 <code>EAM_BASE_URL</code> + <code>EAM_TOKEN</code> 配置客户端。</li></ul>
+<p>完整步骤见 <a href="mcp.html">MCP_GUIDE.md</a>。</p>
+<h3 id="114-webhook-事件订阅"><a class="anchor" href="#114-webhook-事件订阅" aria-hidden="true">#</a>11.4 Webhook 事件订阅</h3>
+<p>在 Agent 集成页配置：</p>
+<ul><li><strong>Webhook URL</strong>：接收地址；</li><li><strong>签名密钥</strong>：接收方使用请求头 <code>X-EAM-Signature</code>（<code>HMAC-SHA256</code>）验签；</li><li><strong>推送范围</strong>：JSON，限定工厂/车间/事件类型（<code>ng_inspection</code>、<code>repair_request</code>、<code>low_stock</code>、<code>predictive_maintenance</code> 等）。</li></ul>
+<p>投递失败会记录状态，便于排查。</p>
+<h3 id="115-human-in-the-loop-提案确认"><a class="anchor" href="#115-human-in-the-loop-提案确认" aria-hidden="true">#</a>11.5 Human-in-the-loop 提案确认</h3>
+<p>出于工业安全边界（详见 <a href="adr-0002.html">ADR-0002</a>），外部 Agent 或智能助手触发的业务写入动作（如发起报修、更新工单或备件申购建议）不会直接落入业务表，而是先生成持久化 <strong>Agent 提案（<code>AgentProposal</code>）</strong> 并发送站内确认通知：</p>
+<ol><li>授权用户在 <strong>智能运维 → 管理助手</strong> 切换到 <strong>提案审批</strong> 视图（或通过顶部/H5 消息中心直达）；</li><li>核对提案的动作类型、目标参数与证据摘要；</li><li>点击 <strong>确认执行</strong> 或 <strong>拒绝</strong>：系统以确认人身份与权限执行对应正式领域服务，确保操作可追溯、不越权。</li></ol>
+<hr>
+<h2 id="12-飞书机器人"><a class="anchor" href="#12-飞书机器人" aria-hidden="true">#</a>12. 飞书机器人</h2>
+<p>每个用户可以配置 <strong>自己的</strong> 飞书机器人，互不干扰。</p>
+<h3 id="121-准备"><a class="anchor" href="#121-准备" aria-hidden="true">#</a>12.1 准备</h3>
+<ol><li>飞书开放平台 → 创建企业自建应用（机器人）→ 记录 <strong>App ID / App Secret</strong>。</li><li>「事件与回调」→ 记录 <strong>Verification Token</strong>。</li></ol>
+<h3 id="122-在系统里先保存配置"><a class="anchor" href="#122-在系统里先保存配置" aria-hidden="true">#</a>12.2 在系统里先保存配置</h3>
+<p><strong>飞书机器人配置</strong>（<code>/user/lark</code>）→ 填 App ID、App Secret、Verification Token、Encrypt Key（可选）→ <strong>保存</strong>。</p>
+<p>保存后页面显示 <strong>Webhook URL</strong>（形如 <code>https://&lt;域名&gt;/api/v1/lark/webhook/&lt;user_id&gt;</code>），点复制。</p>
+<blockquote><p>顺序很重要：必须先在系统保存，飞书的回调地址校验才能通过；反过来会报&quot;挑战码验证失败&quot;。</p></blockquote>
+<h3 id="123-在飞书侧配置"><a class="anchor" href="#123-在飞书侧配置" aria-hidden="true">#</a>12.3 在飞书侧配置</h3>
+<ol><li>事件与回调 → 请求地址填上一步的 Webhook URL → 保存（会立即发校验挑战）。</li><li>添加事件 <code>im.message.receive_v1</code>。</li><li>创建版本并发布应用。</li></ol>
+<h3 id="124-绑定账号"><a class="anchor" href="#124-绑定账号" aria-hidden="true">#</a>12.4 绑定账号</h3>
+<ol><li>在飞书里给机器人发任意消息。</li><li>机器人回复绑定链接。</li><li>打开链接，登录 EMS 账号 → 绑定完成。</li></ol>
+<p>之后在飞书里直接提问即可，机器人先回&quot;收到，正在分析中…&quot;，完成后发完整结果。解绑：在飞书里发送解绑指令（或由管理员清理绑定）。</p>
+<hr>
+<h2 id="13-端到端演练"><a class="anchor" href="#13-端到端演练" aria-hidden="true">#</a>13. 端到端演练</h2>
+<h3 id="131-新工厂上线管理员"><a class="anchor" href="#131-新工厂上线管理员" aria-hidden="true">#</a>13.1 新工厂上线（管理员）</h3>
+<ol><li>组织管理：建基地 → 工厂 → 车间。</li><li>人员管理：建工程师、维修工、操作工账号，绑定工厂。</li><li>设备类型：建类型（如&quot;数控机床&quot;）。</li><li>点检模板：为类型建模板与检查项。</li><li>保养计划：为类型建一级/二级计划与项目。</li><li>设备台账：录入设备，绑定车间与责任维修工。</li><li>生成保养任务；打印设备二维码贴到现场。</li><li>用操作工账号在手机上扫码点检一次，验证闭环。</li></ol>
+<h3 id="132-一次故障的完整闭环"><a class="anchor" href="#132-一次故障的完整闭环" aria-hidden="true">#</a>13.2 一次故障的完整闭环</h3>
+<div class="table-wrap"><table><thead><tr><th>步骤</th><th>角色</th><th>动作</th><th>结果状态</th></tr></thead><tbody><tr><td>1</td><td>操作工</td><td>点检发现 NG，提交</td><td>自动生成工单，<code>pending</code></td></tr><tr><td>2</td><td>工程师</td><td>派单给责任维修工</td><td><code>assigned</code></td></tr><tr><td>3</td><td>维修工</td><td>手机开始维修（GPS）</td><td><code>in_progress</code></td></tr><tr><td>4</td><td>维修工</td><td>填方案/工时/备件/费用，选&quot;待测试&quot;</td><td><code>testing</code></td></tr><tr><td>5</td><td>报修人</td><td>确认通过</td><td><code>confirmed</code></td></tr><tr><td>6</td><td>工程师</td><td>审核通过，微调费用</td><td><code>audited → closed</code>，设备回 <code>running</code></td></tr><tr><td>7</td><td>工程师</td><td>转知识库</td><td>知识库新增一条案例</td></tr><tr><td>8</td><td>主管</td><td>驾驶舱查看 MTTR/停机损失变化</td><td>—</td></tr></tbody></table></div>
+<hr>
+<h2 id="14-常见问题-faq"><a class="anchor" href="#14-常见问题-faq" aria-hidden="true">#</a>14. 常见问题 FAQ</h2>
+<p><strong>Q1：登录提示&quot;用户名或密码错误&quot;。</strong> 确认账号已审批通过（<code>approval_status = approved</code>）且未被停用；忘记密码需管理员重置。</p>
+<p><strong>Q2：登录后一直跳到改密页。</strong> 该账号 <code>must_change_password = true</code>（所有新建账号的默认行为）。改密后正常进入。</p>
+<p><strong>Q3：菜单看不到&quot;组织管理/点检模板/保养计划&quot;。</strong> 这些页面有角色限制，见 1.3 的表格；operator/maintenance 看不到。</p>
+<p><strong>Q4：扫码点检提示设备不匹配。</strong> 二维码属于另一台设备，或手动输入了错误的编码。退出重扫。</p>
+<p><strong>Q5：点检提交后没有生成维修单。</strong> 只有存在 NG 项才会自动报修；全 OK 不会建单。</p>
+<p><strong>Q6：工单点&quot;开始维修&quot;报错。</strong> 只有 <code>assigned</code> 状态能开始；<code>pending</code> 需先派单。</p>
+<p><strong>Q7：审核按钮点了没反应。</strong> 审核只对 admin / engineer / supervisor 开放；且工单必须处于 <code>confirmed</code>。</p>
+<p><strong>Q8：备件出库提示库存不足。</strong> 检查是否选错工厂；备件按工厂分别建库存。</p>
+<p><strong>Q9：驾驶舱数字和列表对不上。</strong> 驾驶舱按统计周期与可见工厂聚合；列表是实时明细。先确认筛选条件一致。</p>
+<p><strong>Q10：智能助手回答很空泛。</strong> 检查是否配置了 <code>EMS_LLM_API_KEY</code>；未配置时只有规则模式。另外问题要带设备/工单等具体对象。</p>
+<p><strong>Q11：飞书回调校验失败。</strong> 先在系统保存配置，再在飞书填 URL；确认公网域名、HTTPS 与反向代理正常。</p>
+<p><strong>Q12：PDF 上传后搜不到。</strong> 解析分片是异步的，稍等再试；超大文件可能失败，查看后端日志。</p>
+<p><strong>Q13：API Key 调用返回 401。</strong> 密钥已过期/被删除，或请求头不是 <code>X-API-KEY</code> / <code>Authorization: Bearer ems_...</code>。</p>
+<p><strong>Q14：API Key 调用返回 403 missing scope。</strong> 密钥的 Scopes 不包含该工具所需权限，重新生成或换密钥。</p>
+<p><strong>Q15：手机访问 PC 地址被跳走。</strong> 这是设计行为：移动端自动进 H5。想强制看 PC 页面请用桌面浏览器。</p>
+<hr>
+<h2 id="15-附录状态与账号速查"><a class="anchor" href="#15-附录状态与账号速查" aria-hidden="true">#</a>15. 附录：状态与账号速查</h2>
+<h3 id="151-设备状态"><a class="anchor" href="#151-设备状态" aria-hidden="true">#</a>15.1 设备状态</h3>
+<ul><li><strong>运行状态</strong>：<code>running</code> 运行中 · <code>stopped</code> 停机/封存 · <code>maintenance</code> 维修中 · <code>scrapped</code> 已报废</li><li><strong>生命周期阶段</strong>：<code>commissioning</code> 验收中 · <code>in_service</code> 正常在役 · <code>mothballed</code> 已封存 · <code>scrapped</code> 已报废</li></ul>
+<h3 id="152-维修状态"><a class="anchor" href="#152-维修状态" aria-hidden="true">#</a>15.2 维修状态</h3>
+<p><code>pending</code> 待派单 · <code>assigned</code> 已派单 · <code>in_progress</code> 维修中 · <code>testing</code> 待测试 · <code>confirmed</code> 待审核 · <code>audited</code> 已审核 · <code>closed</code> 已关闭</p>
+<h3 id="153-点检保养任务状态"><a class="anchor" href="#153-点检保养任务状态" aria-hidden="true">#</a>15.3 点检/保养任务状态</h3>
+<p><code>pending</code> 待执行 · <code>in_progress</code> 执行中 · <code>completed</code> 已完成 · <code>overdue</code> 已逾期（点检任务超期扫描置位）</p>
+<h3 id="154-账号审批状态"><a class="anchor" href="#154-账号审批状态" aria-hidden="true">#</a>15.4 账号审批状态</h3>
+<p><code>pending</code> 待审批 · <code>approved</code> 已通过 · <code>rejected</code> 已驳回</p>
+<h3 id="155-演示账号数据库初始化自动创建密码均为-admin123"><a class="anchor" href="#155-演示账号数据库初始化自动创建密码均为-admin123" aria-hidden="true">#</a>15.5 演示账号（数据库初始化自动创建，密码均为 <code>admin123</code>）</h3>
+<div class="table-wrap"><table><thead><tr><th>账号</th><th>角色</th><th>范围</th></tr></thead><tbody><tr><td><code>admin</code></td><td>管理员</td><td>全局</td></tr><tr><td><code>demo_supervisor</code></td><td>主管</td><td>演示工厂（苏州智能工厂）</td></tr><tr><td><code>operator_1</code> … <code>operator_10</code></td><td>操作工</td><td>演示工厂</td></tr><tr><td><code>maint_1</code> … <code>maint_5</code></td><td>维修工</td><td>演示工厂</td></tr><tr><td><code>eng_1</code>、<code>eng_2</code></td><td>工程师</td><td>演示工厂</td></tr></tbody></table></div>
+<p>同时初始化：1 个基地、1 个工厂、2 个车间、5 种设备类型、20+ 备件、100 台设备、15 天以上的点检/维修/保养历史。</p>
+<blockquote><p><strong>安全提醒</strong>：这些账号仅用于演示与培训。对外提供访问前，必须修改 <code>admin</code> 密码，或删除演示账号。</p></blockquote>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/OPERATIONS_MANUAL.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

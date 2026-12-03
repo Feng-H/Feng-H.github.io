@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API 参考 · EAM-Agent 在线手册</title>
+<meta name="description" content="API 参考 · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="active" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="active" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#1-通用约定">1. 通用约定</a><a class="lvl-3" href="#11-认证">1.1 认证</a><a class="lvl-3" href="#12-响应与错误">1.2 响应与错误</a><a class="lvl-3" href="#13-分页与时间">1.3 分页与时间</a><a class="lvl-2" href="#2-认证与账号">2. 认证与账号</a><a class="lvl-2" href="#3-组织与用户">3. 组织与用户</a><a class="lvl-2" href="#4-设备台账">4. 设备台账</a><a class="lvl-2" href="#5-点检">5. 点检</a><a class="lvl-2" href="#6-维修">6. 维修</a><a class="lvl-2" href="#7-保养">7. 保养</a><a class="lvl-2" href="#8-备件">8. 备件</a><a class="lvl-2" href="#9-统计分析">9. 统计分析</a><a class="lvl-2" href="#10-知识库">10. 知识库</a><a class="lvl-2" href="#11-智能助手">11. 智能助手</a><a class="lvl-3" href="#111-站内通知中心">11.1 站内通知中心</a><a class="lvl-2" href="#12-agent-工具mcp-ready">12. Agent 工具（MCP-Ready）</a><a class="lvl-3" href="#121-工具清单20-个">12.1 工具清单（20 个）</a><a class="lvl-3" href="#122-scopes">12.2 Scopes</a><a class="lvl-2" href="#13-飞书与系统">13. 飞书与系统</a><a class="lvl-2" href="#14-调用示例">14. 调用示例</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：docs/API_REFERENCE.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="api-参考"><a class="anchor" href="#api-参考" aria-hidden="true">#</a>API 参考</h1>
+<blockquote><p>适用版本：v1.2（2026-11）</p><p>Base URL：<code>https://&lt;域名&gt;/api/v1</code></p><p>认证：JWT（Web/H5）或 API Key（外部 Agent）</p><p>相关：<a href="mcp.html">MCP 接入</a> · <a href="agent-integration.html">Agent 集成</a> · <a href="index.html">操作手册</a></p></blockquote>
+<hr>
+<h2 id="1-通用约定"><a class="anchor" href="#1-通用约定" aria-hidden="true">#</a>1. 通用约定</h2>
+<h3 id="11-认证"><a class="anchor" href="#11-认证" aria-hidden="true">#</a>1.1 认证</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>请求头</th><th>适用</th></tr></thead><tbody><tr><td>JWT</td><td><code>Authorization: Bearer &lt;token&gt;</code></td><td>Web / H5</td></tr><tr><td>API Key</td><td><code>X-API-KEY: ems_...</code> 或 <code>Authorization: Bearer ems_...</code></td><td>外部 Agent</td></tr></tbody></table></div>
+<p>API Key 的权限 = 生成者的角色 + 工厂 + 密钥自身的 Scopes / 频控。</p>
+<h3 id="12-响应与错误"><a class="anchor" href="#12-响应与错误" aria-hidden="true">#</a>1.2 响应与错误</h3>
+<p>普通接口：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{ &quot;error&quot;: &quot;message&quot; }</code></pre></div>
+<p>Agent 接口使用统一信封：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;success&quot;: false,
+  &quot;trace_id&quot;: &quot;trace-...&quot;,
+  &quot;error&quot;: { &quot;code&quot;: &quot;FORBIDDEN&quot;, &quot;message&quot;: &quot;...&quot; }
+}</code></pre></div>
+<p>常见状态码：<code>200</code> 成功、<code>400</code> 参数错误、<code>401</code> 未认证、<code>403</code> 无权限/越界、<code>404</code> 不存在、<code>409</code> 冲突、<code>429</code> 频控、<code>500</code> 服务端错误。</p>
+<h3 id="13-分页与时间"><a class="anchor" href="#13-分页与时间" aria-hidden="true">#</a>1.3 分页与时间</h3>
+<ul><li>分页参数：<code>page</code>（从 1 开始）、<code>page_size</code>（默认 20，部分接口上限 100）。</li><li>列表返回：<code>{ &quot;total&quot;: 0, &quot;items&quot;: [] }</code>。</li><li>日期参数：<code>date_from</code> / <code>date_to</code>，格式 <code>YYYY-MM-DD</code>。</li><li>时间字段：RFC3339。</li></ul>
+<hr>
+<h2 id="2-认证与账号"><a class="anchor" href="#2-认证与账号" aria-hidden="true">#</a>2. 认证与账号</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>认证</th></tr></thead><tbody><tr><td>POST</td><td><code>/auth/login</code></td><td>用户名密码登录，返回 token 与 <code>must_change_password</code></td><td>无</td></tr><tr><td>POST</td><td><code>/auth/refresh</code></td><td>刷新 token</td><td>无</td></tr><tr><td>POST</td><td><code>/auth/apply</code></td><td>在线申请账号（仅 operator / maintenance）</td><td>无</td></tr><tr><td>GET</td><td><code>/auth/me</code></td><td>当前用户与工厂列表</td><td>JWT</td></tr><tr><td>POST</td><td><code>/auth/change-password</code></td><td>修改密码（新密码 ≥ 6 位）</td><td>JWT</td></tr><tr><td>POST</td><td><code>/auth/bind-lark</code></td><td>绑定飞书 OpenID</td><td>JWT</td></tr><tr><td>GET/PUT</td><td><code>/auth/lark-config</code></td><td>读取/保存个人飞书机器人配置</td><td>JWT</td></tr><tr><td>GET/POST</td><td><code>/auth/apikeys</code></td><td>列出 / 创建 API Key</td><td>JWT</td></tr><tr><td>DELETE</td><td><code>/auth/apikeys/:id</code></td><td>删除 API Key</td><td>JWT</td></tr></tbody></table></div>
+<p>登录请求：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{ &quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;admin123&quot; }</code></pre></div>
+<p>登录响应（节选）：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;token&quot;: &quot;eyJ...&quot;,
+  &quot;expire_at&quot;: 1790000000,
+  &quot;must_change_password&quot;: false,
+  &quot;user_info&quot;: { &quot;id&quot;: 1, &quot;username&quot;: &quot;admin&quot;, &quot;role&quot;: &quot;admin&quot;, &quot;factory_ids&quot;: [] }
+}</code></pre></div>
+<p>创建 API Key（节选）：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;name&quot;: &quot;报表机器人&quot;,
+  &quot;scopes&quot;: [&quot;read:equipment&quot;, &quot;read:repair&quot;],
+  &quot;expires_in_days&quot;: 90,
+  &quot;rate_limit&quot;: 60
+}</code></pre></div>
+<p>明文密钥只在创建响应里出现一次。</p>
+<hr>
+<h2 id="3-组织与用户"><a class="anchor" href="#3-组织与用户" aria-hidden="true">#</a>3. 组织与用户</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>角色</th></tr></thead><tbody><tr><td>GET</td><td><code>/organization/bases</code></td><td>基地列表</td><td>登录</td></tr><tr><td>GET</td><td><code>/organization/factories</code></td><td>工厂列表</td><td>登录</td></tr><tr><td>GET</td><td><code>/organization/workshops</code></td><td>车间列表（可按 <code>factory_id</code>）</td><td>登录</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/organization/bases[/:id]</code></td><td>基地维护</td><td>admin</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/organization/factories[/:id]</code></td><td>工厂维护</td><td>admin</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/organization/workshops[/:id]</code></td><td>车间维护</td><td>admin</td></tr><tr><td>GET</td><td><code>/users</code></td><td>用户列表</td><td>登录</td></tr><tr><td>POST</td><td><code>/users</code></td><td>创建用户</td><td>admin</td></tr><tr><td>GET</td><td><code>/users/applications</code></td><td>待审批申请</td><td>admin</td></tr><tr><td>PUT</td><td><code>/users/:id</code></td><td>修改用户</td><td>admin</td></tr><tr><td>PUT</td><td><code>/users/:id/approve</code></td><td>审批通过/驳回</td><td>admin</td></tr><tr><td>PUT</td><td><code>/users/:id/factories</code></td><td>设置用户可访问工厂</td><td>admin</td></tr></tbody></table></div>
+<hr>
+<h2 id="4-设备台账"><a class="anchor" href="#4-设备台账" aria-hidden="true">#</a>4. 设备台账</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>角色</th></tr></thead><tbody><tr><td>GET</td><td><code>/equipment</code></td><td>分页列表</td><td>登录</td></tr><tr><td>GET</td><td><code>/equipment/statistics</code></td><td>状态统计</td><td>登录</td></tr><tr><td>GET</td><td><code>/equipment/types</code></td><td>设备类型列表</td><td>登录</td></tr><tr><td>GET</td><td><code>/equipment/:id</code></td><td>设备详情</td><td>登录</td></tr><tr><td>GET</td><td><code>/equipment/:id/qrcode</code></td><td>二维码（Base64 PNG）</td><td>登录</td></tr><tr><td>GET</td><td><code>/equipment/qr/:code</code></td><td>按二维码编码查设备</td><td>登录</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/equipment[/:id]</code></td><td>新增/编辑/删除</td><td>POST/PUT admin、supervisor、engineer；DELETE admin</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/equipment/types[/:id]</code></td><td>类型维护</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/equipment/:id/scrap</code></td><td>报废（同步双状态）</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/equipment/:id/seal</code></td><td>封存（<code>mothballed</code> + <code>stopped</code>）</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/equipment/:id/enable</code></td><td>启用（<code>in_service</code> + <code>running</code>）</td><td>admin、supervisor、engineer</td></tr><tr><td>GET</td><td><code>/equipment/lifecycle-orders</code></td><td>生命周期审批单列表</td><td>登录（按工厂过滤）</td></tr><tr><td>POST</td><td><code>/equipment/lifecycle-orders</code></td><td>发起生命周期单（验收/调拨/封存/启封/报废）</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/equipment/lifecycle-orders/:id/approve</code></td><td>审批通过（跨厂调拨需源+目标双工厂权限）</td><td>admin、supervisor</td></tr><tr><td>POST</td><td><code>/equipment/lifecycle-orders/:id/reject</code></td><td>审批驳回</td><td>admin、supervisor</td></tr></tbody></table></div>
+<p>列表查询参数：<code>page</code>、<code>page_size</code>、<code>code</code>、<code>name</code>、<code>type_id</code>、<code>factory_id</code>、<code>workshop_id</code>、<code>status</code>、<code>lifecycle_phase</code>。</p>
+<p>设备运行状态（<code>status</code>）：<code>running</code> / <code>stopped</code> / <code>maintenance</code> / <code>scrapped</code>。 设备生命周期阶段（<code>lifecycle_phase</code>）：<code>commissioning</code> / <code>in_service</code> / <code>mothballed</code> / <code>scrapped</code>（<code>mothballed</code> / <code>scrapped</code> 设备禁止新建点检/维修单及自动派单，<code>scrapped</code> 不可逆转恢复）。</p>
+<p>设备对象还包含 <code>position_x</code> / <code>position_y</code>（产线布局看板上的摆放坐标，<code>0,0</code> 表示未设置，界面会自动排布）。创建/更新设备时可写入这两个字段；布局看板拖拽保存走的就是 <code>PUT /equipment/:id</code>。</p>
+<hr>
+<h2 id="5-点检"><a class="anchor" href="#5-点检" aria-hidden="true">#</a>5. 点检</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>角色</th></tr></thead><tbody><tr><td>GET</td><td><code>/inspection/templates</code></td><td>模板列表</td><td>登录</td></tr><tr><td>GET</td><td><code>/inspection/templates/:id</code></td><td>模板详情（含检查项）</td><td>登录</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/inspection/templates[/:id]</code></td><td>模板维护</td><td>admin、engineer</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/inspection/items[/:id]</code></td><td>检查项维护</td><td>admin、engineer</td></tr><tr><td>POST</td><td><code>/inspection/tasks/generate</code></td><td>批量生成点检任务（跳过封存/报废设备）</td><td>admin、engineer</td></tr><tr><td>GET</td><td><code>/inspection/tasks</code></td><td>任务列表（status/date_from/date_to/assigned_to）</td><td>登录</td></tr><tr><td>GET</td><td><code>/inspection/tasks/:id</code></td><td>任务详情</td><td>登录</td></tr><tr><td>GET</td><td><code>/inspection/my-tasks</code></td><td>我的任务</td><td>登录</td></tr><tr><td>GET</td><td><code>/inspection/my-stats</code></td><td>我的统计</td><td>登录</td></tr><tr><td>GET</td><td><code>/inspection/statistics</code></td><td>全局统计</td><td>登录</td></tr><tr><td>POST</td><td><code>/inspection/start</code></td><td>扫码开始点检</td><td>登录</td></tr><tr><td>POST</td><td><code>/inspection/complete</code></td><td>提交点检结果</td><td>登录</td></tr></tbody></table></div>
+<p>开始点检：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;equipment_id&quot;: 1024,
+  &quot;qr_code&quot;: &quot;QR-EQ-1024&quot;,
+  &quot;latitude&quot;: 31.2989,
+  &quot;longitude&quot;: 120.5853,
+  &quot;timestamp&quot;: 1790000000
+}</code></pre></div>
+<p><code>equipment_id</code> 与 <code>qr_code</code> 必须匹配；<code>latitude/longitude</code> 可选但建议传。</p>
+<p>提交点检：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;task_id&quot;: 88,
+  &quot;records&quot;: [
+    { &quot;item_id&quot;: 1, &quot;result&quot;: &quot;OK&quot; },
+    { &quot;item_id&quot;: 2, &quot;result&quot;: &quot;NG&quot;, &quot;remark&quot;: &quot;异响&quot;, &quot;photos&quot;: [&quot;/uploads/a.jpg&quot;] }
+  ],
+  &quot;latitude&quot;: 31.2989,
+  &quot;longitude&quot;: 120.5853
+}</code></pre></div>
+<p>响应返回 <code>ok_count</code> / <code>ng_count</code> / <code>ng_items</code>。<strong>存在 NG 时后端自动创建 <code>pending</code> 维修工单。</strong></p>
+<hr>
+<h2 id="6-维修"><a class="anchor" href="#6-维修" aria-hidden="true">#</a>6. 维修</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>角色</th></tr></thead><tbody><tr><td>GET</td><td><code>/repair/orders</code></td><td>工单列表（status/priority/assigned_to/date_from/date_to）</td><td>登录（按工厂过滤）</td></tr><tr><td>POST</td><td><code>/repair/orders</code></td><td>创建报修（含 SLA 期限；可选自动派单）</td><td>登录（所属工厂）</td></tr><tr><td>POST</td><td><code>/repair/orders/auto-assign</code></td><td>批量自动派单</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/repair/orders/check-sla</code></td><td>手动触发 SLA 超时扫描升级</td><td>admin、supervisor、engineer</td></tr><tr><td>GET</td><td><code>/repair/orders/:id</code></td><td>工单详情（含日志）</td><td>登录（所属工厂）</td></tr><tr><td>POST</td><td><code>/repair/orders/:id/assign</code></td><td>派单</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/repair/orders/:id/start</code></td><td>开始维修（可带 GPS）</td><td>admin、supervisor、engineer、maintenance</td></tr><tr><td>POST</td><td><code>/repair/orders/:id/update</code></td><td>提交维修结果</td><td>admin、supervisor、engineer、maintenance</td></tr><tr><td>POST</td><td><code>/repair/orders/:id/confirm</code></td><td>报修人确认/驳回</td><td>登录（所属工厂）</td></tr><tr><td>POST</td><td><code>/repair/orders/:id/audit</code></td><td>审核（通过即关单）</td><td>admin、engineer、supervisor</td></tr><tr><td>GET</td><td><code>/repair/my-tasks</code></td><td>我的维修任务</td><td>登录</td></tr><tr><td>GET</td><td><code>/repair/my-stats</code></td><td>我的统计</td><td>登录</td></tr><tr><td>GET</td><td><code>/repair/statistics</code></td><td>工单统计</td><td>登录（按工厂过滤）</td></tr></tbody></table></div>
+<p>创建报修：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;equipment_id&quot;: 1024,
+  &quot;fault_description&quot;: &quot;主轴异响并伴随温升&quot;,
+  &quot;fault_code&quot;: &quot;E-301&quot;,
+  &quot;priority&quot;: 1,
+  &quot;photos&quot;: [&quot;/uploads/f.jpg&quot;]
+}</code></pre></div>
+<p>提交维修结果：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{
+  &quot;solution&quot;: &quot;更换主轴轴承并补充润滑脂，试运行 30 分钟正常&quot;,
+  &quot;spare_parts&quot;: &quot;深沟球轴承 6205 x2&quot;,
+  &quot;actual_hours&quot;: 3.5,
+  &quot;spare_part_cost&quot;: 320,
+  &quot;labor_cost&quot;: 280,
+  &quot;other_cost&quot;: 0,
+  &quot;downtime_loss&quot;: 1200,
+  &quot;next_status&quot;: &quot;testing&quot;
+}</code></pre></div>
+<p><code>next_status</code> 只接受 <code>testing</code>（等待报修人确认）或 <code>confirmed</code>（直接进入待审核）。</p>
+<p>确认：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{ &quot;accepted&quot;: true, &quot;comment&quot;: &quot;试机正常&quot;, &quot;photos&quot;: [] }</code></pre></div>
+<p>审核：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{ &quot;approved&quot;: true, &quot;comment&quot;: &quot;费用合理&quot;, &quot;actual_hours&quot;: 3.5, &quot;spare_part_cost&quot;: 320 }</code></pre></div>
+<blockquote><p>状态机见 <a href="index.html#51-七态流程图">操作手册 5.1</a>。非法跳转返回 500/400 与错误信息，不会写库。</p></blockquote>
+<hr>
+<h2 id="7-保养"><a class="anchor" href="#7-保养" aria-hidden="true">#</a>7. 保养</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>角色</th></tr></thead><tbody><tr><td>GET/POST</td><td><code>/maintenance/plans</code></td><td>计划列表 / 新建</td><td>GET 登录，POST admin、engineer</td></tr><tr><td>POST</td><td><code>/maintenance/items</code></td><td>新增计划项</td><td>admin、engineer</td></tr><tr><td>POST</td><td><code>/maintenance/tasks/generate</code></td><td>按周期生成任务</td><td>admin、engineer</td></tr><tr><td>GET</td><td><code>/maintenance/tasks</code></td><td>任务列表</td><td>登录</td></tr><tr><td>GET</td><td><code>/maintenance/tasks/:id</code></td><td>任务详情</td><td>登录</td></tr><tr><td>GET</td><td><code>/maintenance/my-tasks</code></td><td>我的任务</td><td>登录</td></tr><tr><td>POST</td><td><code>/maintenance/start</code></td><td>开始保养（GPS）</td><td>登录</td></tr><tr><td>POST</td><td><code>/maintenance/complete</code></td><td>提交保养结果（支持可选 <code>spare_parts</code> 数组扣减备件库存）</td><td>登录</td></tr><tr><td>GET</td><td><code>/maintenance/statistics</code></td><td>统计</td><td>登录</td></tr></tbody></table></div>
+<p><code>start</code> / <code>complete</code> 的请求结构与点检一致（<code>task_id</code> + <code>records</code>）。<code>complete</code> 还支持可选 <code>spare_parts: [{ spare_part_id, quantity }]</code>，在同一数据库事务内扣减对应工厂备件库存并写入消耗记录。NG 同样自动报修。</p>
+<hr>
+<h2 id="8-备件"><a class="anchor" href="#8-备件" aria-hidden="true">#</a>8. 备件</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>角色</th></tr></thead><tbody><tr><td>GET</td><td><code>/spareparts</code></td><td>备件目录</td><td>登录</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/spareparts[/:id]</code></td><td>目录维护</td><td>POST/PUT admin、supervisor、engineer；DELETE admin</td></tr><tr><td>GET</td><td><code>/spareparts/inventory</code></td><td>工厂库存</td><td>登录</td></tr><tr><td>POST</td><td><code>/spareparts/stock-in</code></td><td>入库</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/spareparts/stock-out</code></td><td>出库</td><td>admin、supervisor、engineer、maintenance</td></tr><tr><td>GET</td><td><code>/spareparts/alerts</code></td><td>低库存预警</td><td>登录</td></tr><tr><td>GET</td><td><code>/spareparts/consumptions</code></td><td>消耗记录</td><td>登录</td></tr><tr><td>POST</td><td><code>/spareparts/consumptions</code></td><td>记录消耗（委托 <code>StockOut</code> 扣库存并写流水）</td><td>admin、supervisor、engineer、maintenance</td></tr><tr><td>GET</td><td><code>/spareparts/statistics</code></td><td>统计</td><td>登录</td></tr><tr><td>GET</td><td><code>/spareparts/requisitions</code></td><td>备件申购单列表</td><td>登录（按工厂过滤）</td></tr><tr><td>POST</td><td><code>/spareparts/requisitions</code></td><td>发起备件申购</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/spareparts/requisitions/:id/approve</code></td><td>审批通过申购单</td><td>admin、supervisor</td></tr><tr><td>POST</td><td><code>/spareparts/requisitions/:id/reject</code></td><td>驳回申购单</td><td>admin、supervisor</td></tr><tr><td>POST</td><td><code>/spareparts/requisitions/:id/receive</code></td><td>申购入库收货（支持分批，禁止超收）</td><td>admin、supervisor、engineer</td></tr><tr><td>GET</td><td><code>/spareparts/transfers</code></td><td>跨厂备件调拨列表</td><td>登录（按工厂过滤）</td></tr><tr><td>POST</td><td><code>/spareparts/transfers</code></td><td>发起跨厂调出（扣源厂库存，不写消耗统计）</td><td>admin、supervisor、engineer</td></tr><tr><td>POST</td><td><code>/spareparts/transfers/:id/receive</code></td><td>确认跨厂调入收货（校验目标工厂权限）</td><td>admin、supervisor、engineer</td></tr></tbody></table></div>
+<p>入库 / 出库：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{ &quot;spare_part_id&quot;: 12, &quot;factory_id&quot;: 1, &quot;quantity&quot;: 5, &quot;remark&quot;: &quot;月度补货&quot; }</code></pre></div>
+<p>出库可带 <code>order_id</code>（维修工单）或 <code>task_id</code>（保养任务），用于成本归集；数量不得超过库存。</p>
+<hr>
+<h2 id="9-统计分析"><a class="anchor" href="#9-统计分析" aria-hidden="true">#</a>9. 统计分析</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody><tr><td>GET</td><td><code>/analytics/dashboard</code></td><td>驾驶舱概览（设备、MTTR/MTBF、可用率、完成率、待办）</td></tr><tr><td>GET</td><td><code>/analytics/mttr-mtbf</code></td><td>MTTR / MTBF</td></tr><tr><td>GET</td><td><code>/analytics/trends</code></td><td>任务趋势</td></tr><tr><td>GET</td><td><code>/analytics/failures</code></td><td>故障分析</td></tr><tr><td>GET</td><td><code>/analytics/top-failures</code></td><td>TOP 故障设备</td></tr><tr><td>GET</td><td><code>/analytics/rankings/mtbf</code></td><td>MTBF 排名</td></tr><tr><td>GET</td><td><code>/analytics/rankings/downtime</code></td><td>停机损失排名</td></tr><tr><td>GET</td><td><code>/analytics/rankings/performance</code></td><td>可用性表现排名</td></tr></tbody></table></div>
+<p>工厂范围来自登录用户（支持多工厂）。管理员可显式传 <code>factory_ids</code>（逗号分隔）筛选。</p>
+<p>成功的统计 GET 会被 Redis 缓存 <strong>30 秒</strong>（响应头 <code>X-Analytics-Cache: HIT|MISS</code>）：缓存键由接口名、<strong>解析后的工厂集合</strong>、非工厂查询参数（如 <code>limit</code>、<code>start_date</code>）与时间桶组成，不同勾选组合不会互串数据；错误响应（400/401/403/500）不缓存。Redis 不可用时自动退化为直查数据库。因此驾驶舱数字可能最多滞后 30 秒。</p>
+<hr>
+<h2 id="10-知识库"><a class="anchor" href="#10-知识库" aria-hidden="true">#</a>10. 知识库</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>角色</th></tr></thead><tbody><tr><td>GET</td><td><code>/knowledge</code></td><td>文章列表</td><td>登录</td></tr><tr><td>GET</td><td><code>/knowledge/search</code></td><td>关键字检索</td><td>登录</td></tr><tr><td>GET</td><td><code>/knowledge/:id</code></td><td>详情</td><td>登录</td></tr><tr><td>POST/PUT/DELETE</td><td><code>/knowledge[/:id]</code></td><td>维护</td><td>登录（建议 engineer）</td></tr><tr><td>POST</td><td><code>/knowledge/convert-repair</code></td><td>从工单转知识</td><td>登录</td></tr><tr><td>POST</td><td><code>/knowledge/manual/upload</code></td><td>上传 PDF 手册并分片</td><td>登录</td></tr></tbody></table></div>
+<p>上传限制：前端 Nginx 默认 <strong>50 MB</strong>（<code>client_max_body_size</code>），超限返回 413；外层反向代理如另有更小限制需同步调整。解析异步进行。</p>
+<hr>
+<h2 id="11-智能助手"><a class="anchor" href="#11-智能助手" aria-hidden="true">#</a>11. 智能助手</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody><tr><td>POST</td><td><code>/agent/chat</code></td><td>多轮对话</td></tr><tr><td>POST</td><td><code>/agent/analyze</code></td><td>通用分析</td></tr><tr><td>POST</td><td><code>/agent/maintenance/recommend</code></td><td>保养推荐</td></tr><tr><td>POST</td><td><code>/agent/audit/repair</code></td><td>维修审计</td></tr><tr><td>POST</td><td><code>/agent/audit/maintenance</code></td><td>保养审计</td></tr><tr><td>GET</td><td><code>/agent/equipment/:id/prediction</code></td><td>RUL / TCO / 亚健康 / 退役</td></tr><tr><td>GET</td><td><code>/agent/conversations</code></td><td>会话列表</td></tr><tr><td>GET</td><td><code>/agent/conversations/:id</code></td><td>会话详情</td></tr><tr><td>GET</td><td><code>/agent/sessions</code></td><td>分析会话</td></tr><tr><td>GET</td><td><code>/agent/artifacts/:id</code></td><td>分析产物</td></tr><tr><td>GET</td><td><code>/agent/skills</code></td><td>技能列表</td></tr><tr><td>POST/PUT</td><td><code>/agent/skills[/:id]</code></td><td>技能维护</td></tr><tr><td>GET</td><td><code>/agent/knowledges</code></td><td>知识草稿（<code>status</code>、<code>query</code>、<code>equipment_type_id</code>）</td></tr><tr><td>PUT</td><td><code>/agent/knowledge/:id/status</code></td><td>审核知识草稿</td></tr><tr><td>POST</td><td><code>/agent/subscribe</code></td><td>创建事件订阅</td></tr><tr><td>GET</td><td><code>/agent/subscriptions</code></td><td>订阅列表</td></tr><tr><td>GET</td><td><code>/agent/proposals</code></td><td>Agent 写操作提案列表（按工厂过滤）</td></tr><tr><td>POST</td><td><code>/agent/proposals</code></td><td>创建操作提案（服务端按 <code>action_type</code> 锁定最低角色）</td></tr><tr><td>POST</td><td><code>/agent/proposals/:id/confirm</code></td><td>确认并执行提案</td></tr><tr><td>POST</td><td><code>/agent/proposals/:id/reject</code></td><td>驳回提案</td></tr></tbody></table></div>
+<h3 id="111-站内通知中心"><a class="anchor" href="#111-站内通知中心" aria-hidden="true">#</a>11.1 站内通知中心</h3>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody><tr><td>GET</td><td><code>/notifications</code></td><td>通知列表（支持 <code>unread_only</code>、<code>limit</code>）</td></tr><tr><td>GET</td><td><code>/notifications/unread-count</code></td><td>未读通知数</td></tr><tr><td>PUT</td><td><code>/notifications/:id/read</code></td><td>标记单条已读</td></tr><tr><td>PUT</td><td><code>/notifications/read-all</code></td><td>全部标为已读</td></tr></tbody></table></div>
+<p>对话请求：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{ &quot;message&quot;: &quot;3 号车间哪台设备最该大修？&quot;, &quot;session_id&quot;: 0 }</code></pre></div>
+<p>响应包含回答、<code>trace_id</code>、证据卡片与会话 ID。</p>
+<blockquote><p>知识草稿审核与技能维护允许 <code>admin</code>、<code>supervisor</code> 访问。</p></blockquote>
+<hr>
+<h2 id="12-agent-工具mcp-ready"><a class="anchor" href="#12-agent-工具mcp-ready" aria-hidden="true">#</a>12. Agent 工具（MCP-Ready）</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>认证</th></tr></thead><tbody><tr><td>GET</td><td><code>/agent/tools</code></td><td>JWT 或 API Key</td></tr><tr><td>POST</td><td><code>/agent/tools/call</code></td><td>JWT 或 API Key</td></tr><tr><td>GET</td><td><code>/agent/mcp/sse</code></td><td>API Key（SSE 会话）</td></tr><tr><td>POST</td><td><code>/agent/mcp/message</code></td><td>API Key</td></tr><tr><td>GET</td><td><code>/mcp/sse</code>、POST</td><td><code>/mcp/message</code>（等价别名）</td></tr></tbody></table></div>
+<p>调用：</p>
+<div class="code-wrap"><span class="code-lang">json</span><pre><code>{ &quot;name&quot;: &quot;get_equipment_health&quot;, &quot;arguments&quot;: { &quot;equipment_id&quot;: 1024 } }</code></pre></div>
+<h3 id="121-工具清单20-个"><a class="anchor" href="#121-工具清单20-个" aria-hidden="true">#</a>12.1 工具清单（20 个）</h3>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>用途</th><th>必填参数</th><th>Scope</th></tr></thead><tbody><tr><td><code>search_equipment</code></td><td>按名称/编码/型号检索设备</td><td><code>keyword</code></td><td><code>read:equipment</code></td></tr><tr><td><code>get_equipment_profile</code></td><td>设备档案与规格</td><td><code>equipment_id</code></td><td><code>read:equipment</code></td></tr><tr><td><code>get_equipment_financials</code></td><td>原值、残值、停机损失</td><td><code>equipment_id</code></td><td><code>read:equipment</code></td></tr><tr><td><code>get_equipment_health</code></td><td>健康评分 + RUL</td><td><code>equipment_id</code></td><td><code>read:equipment</code> / <code>read:prediction</code></td></tr><tr><td><code>predict_remaining_life</code></td><td>RUL 预测</td><td><code>equipment_id</code></td><td><code>read:prediction</code></td></tr><tr><td><code>detect_symptoms</code></td><td>亚健康征兆</td><td><code>equipment_id</code></td><td><code>read:prediction</code></td></tr><tr><td><code>get_tco_analysis</code></td><td>TCO 分析</td><td><code>equipment_id</code></td><td><code>read:equipment</code> / <code>read:repair</code></td></tr><tr><td><code>get_retirement_recommendation</code></td><td>退役/更新建议</td><td><code>equipment_id</code></td><td><code>read:equipment</code> / <code>read:prediction</code></td></tr><tr><td><code>get_failure_stats</code></td><td>故障频率、MTTR、MTBF</td><td><code>equipment_id</code></td><td><code>read:repair</code></td></tr><tr><td><code>get_failure_distribution</code></td><td>按设备类型的故障分布</td><td><code>equipment_type_id</code></td><td><code>read:repair</code></td></tr><tr><td><code>get_repair_costs</code></td><td>累计维修成本</td><td><code>equipment_id</code></td><td><code>read:repair</code></td></tr><tr><td><code>get_cost_analysis</code></td><td>同上（别名）</td><td><code>equipment_id</code></td><td><code>read:repair</code></td></tr><tr><td><code>report_repair</code></td><td>创建报修工单（走 <code>CreateOrder</code> 含 SLA/通知）</td><td><code>equipment_id</code>、<code>fault_description</code></td><td><code>write:repair</code></td></tr><tr><td><code>assign_repair</code></td><td>生成派单确认提案（<code>pending_confirmation</code>）</td><td><code>order_id</code>、<code>assign_to</code></td><td><code>write:repair</code></td></tr><tr><td><code>update_repair_progress</code></td><td>生成进度更新确认提案（<code>pending_confirmation</code>）</td><td><code>order_id</code>、<code>progress_note</code></td><td><code>write:repair</code></td></tr><tr><td><code>close_repair_order</code></td><td>生成关单审核确认提案（<code>pending_confirmation</code>）</td><td><code>order_id</code>、<code>solution</code></td><td><code>write:repair</code></td></tr><tr><td><code>get_maintenance_compliance</code></td><td>点检/保养依从性</td><td><code>equipment_id</code></td><td><code>read:maintenance</code></td></tr><tr><td><code>get_spare_part_inventory</code></td><td>工厂备件余量与预警</td><td><code>spare_part_id</code></td><td><code>read:sparepart</code></td></tr><tr><td><code>search_manual_knowledge</code></td><td>知识库 + 手册混合检索</td><td><code>query</code></td><td><code>read:knowledge</code></td></tr><tr><td><code>sql_data_analyst</code></td><td>只读 SQL（自动工厂隔离）</td><td><code>sql_query</code></td><td><code>read:all</code></td></tr></tbody></table></div>
+<blockquote><p>工具表以代码 <code>backend/internal/agent/service/agent.go</code> 的注册为准；新增工具请同步本表与 <a href="mcp.html">MCP_GUIDE.md</a>。</p></blockquote>
+<h3 id="122-scopes"><a class="anchor" href="#122-scopes" aria-hidden="true">#</a>12.2 Scopes</h3>
+<p><code>read:equipment</code>、<code>read:repair</code>、<code>read:maintenance</code>、<code>read:sparepart</code>、<code>read:knowledge</code>、<code>read:prediction</code>、<code>read:all</code>、<code>write:repair</code>。</p>
+<p>一个工具声明多个 Scope 时，密钥命中其中任意一个即可。</p>
+<hr>
+<h2 id="13-飞书与系统"><a class="anchor" href="#13-飞书与系统" aria-hidden="true">#</a>13. 飞书与系统</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th><th>认证</th></tr></thead><tbody><tr><td>POST</td><td><code>/lark/webhook</code></td><td>飞书事件回调（全局）</td><td>签名校验</td></tr><tr><td>POST</td><td><code>/lark/webhook/:user_id</code></td><td>按用户路由的机器人回调</td><td>签名校验</td></tr><tr><td>GET/HEAD</td><td><code>/health</code></td><td>健康检查</td><td>无</td></tr></tbody></table></div>
+<hr>
+<h2 id="14-调用示例"><a class="anchor" href="#14-调用示例" aria-hidden="true">#</a>14. 调用示例</h2>
+<div class="code-wrap"><span class="code-lang">bash</span><pre><code>BASE=https://ems.example.com/api/v1
+
+# 1) 登录拿 token
+TOKEN=$(curl -s -X POST $BASE/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;username&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;admin123&quot;}' | jq -r .token)
+
+# 2) 查设备
+curl -s &quot;$BASE/equipment?page=1&amp;page_size=5&amp;status=running&quot; \
+  -H &quot;Authorization: Bearer $TOKEN&quot; | jq
+
+# 3) 报修
+curl -s -X POST &quot;$BASE/repair/orders&quot; \
+  -H &quot;Authorization: Bearer $TOKEN&quot; -H 'Content-Type: application/json' \
+  -d '{&quot;equipment_id&quot;:1024,&quot;fault_description&quot;:&quot;主轴异响&quot;,&quot;priority&quot;:1}' | jq
+
+# 4) 外部 Agent 调工具
+curl -s -X POST &quot;$BASE/agent/tools/call&quot; \
+  -H &quot;X-API-KEY: ems_xxx&quot; -H 'Content-Type: application/json' \
+  -d '{&quot;name&quot;:&quot;get_equipment_health&quot;,&quot;arguments&quot;:{&quot;equipment_id&quot;:1024}}' | jq</code></pre></div>
+<blockquote><p>本文档为接口真实契约真源；未单独维护 Swagger spec 文件。</p></blockquote>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/API_REFERENCE.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

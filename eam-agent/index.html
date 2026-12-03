@@ -158,8 +158,9 @@ footer a{color:var(--ink)}
       <a href="#about">关于我</a>
     </div>
     <div class="nav-ext">
+      <a class="btn btn-ghost" href="guide/index.html">图文指南</a>
       <a class="btn btn-ghost" href="https://github.com/Feng-H/EAM-Agent" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn btn-primary" href="https://3000-agrcwzhny5gxvgcac5zsvbvy6u.instabox.tech" target="_blank" rel="noopener">在线演示</a>
+      <a class="btn btn-primary" href="manual/index.html">在线操作手册</a>
     </div>
   </div>
 </nav>
@@ -171,7 +172,8 @@ footer a{color:var(--ink)}
       <h1 class="serif">设备全生命周期管理<br><span>MCP-Ready 的 Agent 底座</span></h1>
       <p class="hero-lead">从设备台账、点检、维修、保养、备件，到知识库、管理驾驶舱与 AI 运维助手——一个面向集团多工厂的统一平台，也是可以被外部智能体安全调用的工业能力底座。</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#architecture">看架构设计</a>
+        <a class="btn btn-primary" href="manual/index.html">阅读完整操作手册</a>
+        <a class="btn btn-ghost" href="guide/index.html">图文实操截图</a>
         <a class="btn btn-ghost" href="#operations">5 分钟跑起来</a>
       </div>
     </div>
@@ -226,7 +228,7 @@ footer a{color:var(--ink)}
       <div class="principle"><b>工厂级隔离</b><span>角色决定能不能做，工厂决定能不能看；Agent 工具与只读 SQL 同样受限。</span></div>
       <div class="principle"><b>证据链</b><span>Agent 的每个结论都能回溯到工单、点检记录或手册分片，无证据即无效。</span></div>
       <div class="principle"><b>安全 Key</b><span>API Key 只存 SHA-256 哈希，带 Scope、有效期、分钟级频控，权限继承生成者。</span></div>
-      <div class="principle"><b>CI 跑真提交</b><span>GitHub Actions 启动一次性沙箱，推送当前提交后构建、测试、冒烟。</span></div>
+      <div class="principle"><b>CI 与文档自动同步</b><span>GitHub Actions 原生 Runner 跑真库测试、前端构建与 Compose 冒烟；主仓文档更新后自动构建部署本站在线手册。</span></div>
     </div>
 
     <div class="flow">
@@ -254,16 +256,16 @@ footer a{color:var(--ink)}
     </div>
 
     <div class="grid">
-      <div class="card"><div class="idx">01 · LEDGER</div><h3>设备台账</h3><p>基地 → 工厂 → 车间三级组织；设备类型、二维码、财务字段、责任维修工，以及封存 / 报废 / 启用状态流转。</p></div>
-      <div class="card"><div class="idx">02 · INSPECTION</div><h3>点检管理</h3><p>类型模板与检查项、周期任务、扫码 + GPS 现场执行；出现 NG 自动创建维修工单。</p></div>
-      <div class="card"><div class="idx">03 · REPAIR</div><h3>维修工单</h3><p>七态闭环、人工派单、解决方案与工时、备件消耗、费用明细、报修确认与审核，一键转知识库。</p></div>
-      <div class="card"><div class="idx">04 · MAINTENANCE</div><h3>保养管理</h3><p>一级 / 二级保养计划，按周期生成任务，现场逐项执行，NG 同样自动报修。</p></div>
-      <div class="card"><div class="idx">05 · SPARE PARTS</div><h3>备件管理</h3><p>目录与安全库存、按工厂库存、出入库流水、工单消耗归集与低库存预警。</p></div>
-      <div class="card"><div class="idx">06 · ANALYTICS</div><h3>管理驾驶舱</h3><p>MTTR / MTBF、可用率、完成率、故障 TOP、可靠性排名、30 天趋势，支持多工厂筛选。</p></div>
-      <div class="card"><div class="idx">07 · KNOWLEDGE</div><h3>知识库</h3><p>故障 → 原因 → 方案文章、维修一键沉淀、PDF 手册上传与分片，专家知识与手册混合检索。</p></div>
-      <div class="card"><div class="idx">08 · AI ASSISTANT</div><h3>智能运维助手</h3><p>多轮对话与技能 SOP、维修 / 保养审计、RUL / TCO / 亚健康 / 退役评估，回答附证据卡片。</p></div>
-      <div class="card"><div class="idx">09 · AGENT PLATFORM</div><h3>Agent 平台</h3><p>MCP 工具发现与调用、哈希 API Key + Scope + 频控、Webhook 事件推送、工厂级数据隔离。</p></div>
-      <div class="card"><div class="idx">10 · LARK</div><h3>飞书集成</h3><p>每用户独立机器人、回调签名校验、账号绑定，把维修问题直接抛给 AI 助手。</p></div>
+      <div class="card"><div class="idx">01 · LEDGER</div><h3>设备台账与生命周期</h3><p>基地 → 工厂 → 车间三级组织；产线布局看板；设备运行态与生命周期阶段正交分离，支持验收、调拨、封存、启封、报废审批。</p></div>
+      <div class="card"><div class="idx">02 · INSPECTION</div><h3>点检管理</h3><p>类型模板与检查项、周期任务、扫码 + GPS 现场执行；出现 NG 自动创建维修工单（封存/报废设备自动跳过）。</p></div>
+      <div class="card"><div class="idx">03 · REPAIR</div><h3>维修工单与 SLA</h3><p>七态闭环、按工厂规则自动派单、SLA 响应/修复超时升级通知、备件消耗与成本核算、一键转知识库。</p></div>
+      <div class="card"><div class="idx">04 · MAINTENANCE</div><h3>保养管理</h3><p>一级 / 二级保养计划，按周期生成任务，现场执行支持可选领用备件扣减库存，NG 同样自动报修。</p></div>
+      <div class="card"><div class="idx">05 · SPARE PARTS</div><h3>备件供应链</h3><p>目录与安全库存、按工厂库存、备件申购审批入库、跨厂两步调拨确认、工单/保养消耗归集与低库存预警。</p></div>
+      <div class="card"><div class="idx">06 · ANALYTICS</div><h3>管理驾驶舱</h3><p>MTTR / MTBF、可用率、完成率、故障 TOP、可靠性排名、30 天趋势，支持多工厂筛选与 30 秒 Redis 缓存。</p></div>
+      <div class="card"><div class="idx">07 · KNOWLEDGE</div><h3>知识库</h3><p>故障 → 原因 → 方案文章、维修一键沉淀、PDF 手册上传与分片，专家知识（1.0）与手册（0.8）混合检索。</p></div>
+      <div class="card"><div class="idx">08 · AI ASSISTANT</div><h3>智能运维助手</h3><p>多轮对话与技能 SOP、动态工况面板、维修 / 保养审计、RUL / TCO / 亚健康 / 退役评估与知识草稿审核。</p></div>
+      <div class="card"><div class="idx">09 · AGENT PLATFORM</div><h3>Agent 平台与提案确认</h3><p>MCP 工具发现与调用、哈希 API Key + Scope + 频控、HMAC-SHA256 Webhook、Human-in-the-loop 提案确认与站内消息中心。</p></div>
+      <div class="card"><div class="idx">10 · LARK</div><h3>飞书集成</h3><p>每用户独立机器人、回调签名校验、账号绑定，同步接收工单/SLA/提案通知并把维修问题直接抛给 AI 助手。</p></div>
     </div>
 
     <h3 class="serif" style="color:var(--ink);font-size:1.15rem;margin-top:3rem">维修七态</h3>
@@ -329,8 +331,8 @@ curl -X POST http://localhost:3000/api/v1/auth/login \
   -d <span class="k">'{"username":"admin","password":"admin123"}'</span></div>
 
     <div class="demo">
-      <div class="card"><div class="idx">LIVE DEMO</div><h3>在线演示</h3><p><a href="https://3000-agrcwzhny5gxvgcac5zsvbvy6u.instabox.tech" target="_blank" rel="noopener">feng-h 的演示站</a><br>账号 <b>demo_supervisor / admin123</b>（主管，仅演示工厂）；手机可直接访问 <code>/h5</code>。</p></div>
-      <div class="card"><div class="idx">LOCAL DEV</div><h3>本地开发</h3><p>Go 1.24 + Node 20+ + PostgreSQL 15 + Redis 7。<code>./start-dev.sh</code> 一键起前后端；前端 <code>:5173</code>，后端 <code>:8080</code>。</p></div>
+      <div class="card"><div class="idx">ONLINE MANUAL</div><h3>完整在线操作手册（自动同步）</h3><p><a href="manual/index.html">进入 v1.3 在线文档中心</a><br>随主仓 <code>docs/</code> 更新由 GitHub Actions 自动构建部署，覆盖最新生命周期审批、SLA、备件申购调拨与 Agent 提案流程。</p></div>
+      <div class="card"><div class="idx">DEMO &amp; LOCAL</div><h3>演示部署与本地开发</h3><p>旧版在线沙箱已下线，请使用 <code>docker compose up -d --build</code> 在本机 <code>:3000</code> 启动完整演示环境（账号 <b>demo_supervisor / admin123</b>，含 100 台设备与 15 天历史）。</p></div>
     </div>
 
     <h3 style="color:var(--ink);font-size:1rem;margin:2.4rem 0 .4rem">3.2 按角色上手</h3>
@@ -349,15 +351,17 @@ curl -X POST http://localhost:3000/api/v1/auth/login \
       <details><summary>审核按钮没有权限？</summary><p>审核只对 admin / engineer / supervisor 开放，且工单必须处于"待审核"。</p></details>
       <details><summary>登录后强制跳到改密页？</summary><p>新建账号默认 <code>must_change_password=true</code>。公开演示账号已清除该标志，生产账号请按要求改密。</p></details>
       <details><summary>智能助手回答很空？</summary><p>检查是否配置了 LLM API Key；未配置时只有规则 / 预览模式，不给生成式结论。</p></details>
-      <details><summary>上传 PDF 手册返回 413？</summary><p>前端 Nginx 默认限制 10 MB，在反向代理与前端配置中调大 <code>client_max_body_size</code>。</p></details>
+      <details><summary>上传 PDF 手册返回 413？</summary><p>前端镜像 Nginx 已提高至 50 MB；若前层还有独立反向代理，请同步调大 <code>client_max_body_size</code>。</p></details>
     </div>
 
     <div class="doclinks">
-      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/OPERATIONS_MANUAL.md" target="_blank" rel="noopener">系统操作手册</a>
-      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener">部署与运维</a>
-      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/API_REFERENCE.md" target="_blank" rel="noopener">API 参考</a>
-      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/MCP_GUIDE.md" target="_blank" rel="noopener">MCP 接入指南</a>
-      <a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/KNOWN_ISSUES.md" target="_blank" rel="noopener">已知问题</a>
+      <a href="manual/index.html">系统操作手册（在线版）</a>
+      <a href="manual/deployment.html">部署与运维</a>
+      <a href="manual/api.html">API 参考</a>
+      <a href="manual/mcp.html">MCP 接入指南</a>
+      <a href="manual/agent-integration.html">Agent 集成</a>
+      <a href="manual/changelog.html">变更日志</a>
+      <a href="manual/known-issues.html">已知问题</a>
     </div>
   </div>
 </section>

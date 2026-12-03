@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>演进路线图 · EAM-Agent 在线手册</title>
+<meta name="description" content="EAM-Agent 需求与架构演进路线图 · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="active" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    <div class="side-group"><div class="side-title">本页目录</div><div class="toc-list"><a class="lvl-2" href="#p0安全权限与一致性基线修复优先落地">P0：安全、权限与一致性基线修复（优先落地）</a><a class="lvl-2" href="#p1核心业务闭环与可控智能化">P1：核心业务闭环与可控智能化</a><a class="lvl-2" href="#p2设备全生命周期与备件供应链闭环">P2：设备全生命周期与备件供应链闭环</a></div></div>
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：docs/ROADMAP.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="eam-agent-需求与架构演进路线图"><a class="anchor" href="#eam-agent-需求与架构演进路线图" aria-hidden="true">#</a>EAM-Agent 需求与架构演进路线图</h1>
+<p>本文档记录 2026-12-03 需求与架构评审后锁定的演进目标与分阶段实施清单。边界遵循 <a href="adr-0001.html">ADR-0001</a>（只做 EAM，不做 MES）与 <a href="adr-0002.html">ADR-0002</a>。</p>
+<hr>
+<h2 id="p0安全权限与一致性基线修复优先落地"><a class="anchor" href="#p0安全权限与一致性基线修复优先落地" aria-hidden="true">#</a>P0：安全、权限与一致性基线修复（优先落地）</h2>
+<p>在新增功能前，先消除代码审计发现的越权、状态机绕过与半成品桩代码：</p>
+<ol><li><strong>RBAC 与多工厂隔离补全（<code>internal/authz</code> &amp; <code>api/v1</code>）</strong></li></ol>
+<ul><li><code>internal/agent/policy/policy.go</code>：<code>ValidateScope</code> 改用 <code>FactoryIDs</code>（兼容 <code>user_factories</code> 多工厂授权），不再仅校验旧字段 <code>FactoryID</code>。</li><li><code>api/v1/equipment.go</code>：统一 <code>supervisor</code> 写权限与路由一致；<code>GetEquipmentByQRCode</code>、<code>GetEquipmentQRCode</code>、<code>GetEquipmentStatistics</code> 及写操作补齐 <code>authz</code> 工厂隔离校验。</li><li><code>api/v1/repair.go</code>：<code>AssignRepairOrder</code> 补齐角色校验（<code>admin</code>/<code>supervisor</code>/<code>engineer</code>）；<code>ListRepairOrders</code> 与 <code>GetRepairOrder</code> 补齐工厂隔离；统一使用 <code>handleServiceError</code>。</li><li><code>api/v1/analytics.go</code>：<code>GetFailureAnalysis</code> 与 <code>GetTopFailureEquipment</code> 接入 <code>analyticsScope(c)</code>，禁止传 <code>nil</code> scope。</li><li><code>api/v1/knowledge.go</code> &amp; <code>manual.go</code>：补齐创建/更新/上传的角色校验。</li><li><code>api/v1/auth.go</code>：<code>GetUsers</code> 按调用者工厂范围过滤（仅 <code>admin</code> 可查全局）；<code>UpdateUser</code> 同步更新 <code>user_factories</code>。</li></ul>
+<ol><li><strong>消除 Agent 工具状态机绕过（<code>internal/agent/service/tools_dispatch.go</code>）</strong></li></ol>
+<ul><li><code>handleUpdateRepairProgress</code>、<code>handleReportRepair</code>、<code>handleCloseRepairOrder</code> 不再直接裸写 <code>RepairOrder</code> 表，统一经由 <code>RepairOrderService</code> / <code>repairflow.Next</code> 推进，保证设备状态与维修日志一致。</li></ul>
+<ol><li><strong>事件推送与自学习半成品收口（<code>internal/agent/service/learning_push.go</code> &amp; <code>controller/agent.go</code>）</strong></li></ol>
+<ul><li><code>Subscribe</code> 接收并持久化 <code>secret</code>；Webhook 投递使用 <code>HMAC-SHA256</code> 签名（<code>X-EAM-Signature</code>）。</li><li><code>NotifyEvent</code> 支持按 <code>event_type</code>（<code>ng_inspection</code>、<code>repair_request</code>、<code>low_stock</code>、<code>predictive_maintenance</code>）真实分发，不再忽略事件类型。</li><li>清理 <code>asyncCollectExperience</code> 空桩。</li></ul>
+<ol><li><strong>AI 驾驶舱去硬编码 &amp; Swagger 死路由清理</strong></li></ol>
+<ul><li><code>frontend/src/views/agent/ManagementAssistantView.vue</code>：设备工况面板改为从工厂设备列表/高风险设备动态选择，技能数与审计日期区间改为动态读取/默认近 30 天。</li><li>移除 <code>backend/main.go</code> 中无 spec 的 <code>/swagger/*any</code> 死路由，统一以 <a href="api.html">API_REFERENCE.md</a> 为唯一接口真源。</li></ul>
+<hr>
+<h2 id="p1核心业务闭环与可控智能化"><a class="anchor" href="#p1核心业务闭环与可控智能化" aria-hidden="true">#</a>P1：核心业务闭环与可控智能化</h2>
+<ol><li><strong>多工厂与基地级权限扩展</strong></li></ol>
+<ul><li>支持 <code>engineer</code> / <code>supervisor</code> 绑定多个工厂或整个基地（Base），由 <code>internal/authz</code> 统一解析。</li></ul>
+<ol><li><strong>自动派单与 SLA 超时升级</strong></li></ol>
+<ul><li>激活并完善 <code>RepairOrderService.AutoAssign</code>：优先指派设备绑定维修工 → 同工厂在手未完结工单最少的在岗维修工 → 无可用人则留 <code>pending</code> 进入人工调度池（支持按工厂开关）。</li><li>新增按工单优先级配置的响应 SLA 与修复 SLA；后台定时检查超时工单并触发升级通知（先工厂工程师，再主管）。</li></ul>
+<ol><li><strong>站内消息中心与统一事件分发</strong></li></ol>
+<ul><li>新增 <code>Notification</code> 模型与未读角标接口，PC 与 H5 均支持消息列表与点击直达；与飞书、Webhook 共用同一套事件分发管线。</li></ul>
+<ol><li><strong>Agent 受控写操作提案（<code>AgentProposal</code>）</strong></li></ol>
+<ul><li>写类型 Agent Tool 生成持久化 <code>AgentProposal</code>（含动作类型、参数、关联 <code>Evidence</code>、过期时间与所需角色/工厂范围）并推送确认通知；授权用户确认后以确认人身份调用正式领域服务落库。</li></ul>
+<hr>
+<h2 id="p2设备全生命周期与备件供应链闭环"><a class="anchor" href="#p2设备全生命周期与备件供应链闭环" aria-hidden="true">#</a>P2：设备全生命周期与备件供应链闭环</h2>
+<ol><li><strong>设备正交双状态与生命周期单据流</strong></li></ol>
+<ul><li>拆分 <code>Equipment.LifecyclePhase</code>（<code>commissioning</code> / <code>in_service</code> / <code>mothballed</code> / <code>scrapped</code>）与 <code>OperationalStatus</code>。</li><li>新增设备验收、跨厂/跨车间调拨、封存/启封、报废审批单据与状态流转；封存或报废后自动暂停关联点检与保养计划生成。</li></ul>
+<ol><li><strong>备件保养领用、低库存申购与跨厂调拨</strong></li></ol>
+<ul><li>保养任务执行支持记录备件消耗并扣减库存。</li><li>新增 <code>SparePartRequisition</code>（<code>draft</code> → <code>pending_approval</code> → <code>ordered</code> → <code>received</code>），支持低库存自动/手工发起申购、主管/管理员审批、分批入库写 <code>SparePartTransaction</code>。</li><li>新增跨厂备件调拨两步确认流（<code>shipped</code> → <code>received</code>）。</li></ul>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADR-0002 双状态与提案 · EAM-Agent 在线手册</title>
+<meta name="description" content="Separate Equipment Lifecycle from Operational Status, and Gate Agent Writes Behind Proposals · EAM-Agent 自动化同步在线操作手册">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <div class="brand"><a href="../">EAM-Agent</a> / 在线手册</div>
+  <div class="tabs"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="changelog.html">变更日志</a></div>
+  <div class="spacer"></div>
+  <a class="guide-link" href="../guide/">图文截图指南 →</a>
+</div></nav>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-group"><div class="side-title">核心手册</div><div class="side-links"><a class="" href="index.html">系统操作手册</a><a class="" href="api.html">API 参考</a><a class="" href="deployment.html">部署与运维</a></div></div><div class="side-group"><div class="side-title">AI 与扩展</div><div class="side-links"><a class="" href="agent-integration.html">Agent 集成</a><a class="" href="mcp.html">MCP 接入指南</a><a class="" href="agent-architecture.html">Agent 架构</a></div></div><div class="side-group"><div class="side-title">项目治理</div><div class="side-links"><a class="" href="roadmap.html">演进路线图</a><a class="" href="known-issues.html">已知问题</a><a class="" href="changelog.html">变更日志</a><a class="" href="glossary.html">领域术语表</a><a class="" href="excavator.html">挖机产线 Demo</a><a class="" href="readme.html">项目总览 (README)</a></div></div><div class="side-group"><div class="side-title">架构决策</div><div class="side-links"><a class="" href="adr-0001.html">ADR-0001 范围边界</a><a class="active" href="adr-0002.html">ADR-0002 双状态与提案</a></div></div>
+    
+  </aside>
+  <main class="doc">
+    <div class="doc-meta">
+      <span>源码：docs/adr/0002-equipment-lifecycle-and-agent-proposals.md</span>
+      <span>同步提交：c125808（2026-12-03）</span>
+    </div>
+    <h1 id="separate-equipment-lifecycle-from-operational-status-and-gate-agent-writes-behind-proposals"><a class="anchor" href="#separate-equipment-lifecycle-from-operational-status-and-gate-agent-writes-behind-proposals" aria-hidden="true">#</a>Separate Equipment Lifecycle from Operational Status, and Gate Agent Writes Behind Proposals</h1>
+<p>2026-12-03. During post-v1.2.3 requirements and architecture review, we made two structural decisions that affect both the data model and the Agent platform:</p>
+<ol><li><strong>Orthogonal equipment states</strong>: <code>Equipment</code> separates <strong>Lifecycle phase</strong> (<code>commissioning</code>, <code>in_service</code>, <code>mothballed</code>, <code>scrapped</code>) from <strong>Operational status</strong> (<code>running</code>, <code>fault</code>, <code>under_repair</code>, <code>under_maintenance</code>). Lifecycle changes (transfer, mothball, scrap) go through dedicated approval documents, and <code>mothballed</code>/<code>scrapped</code> equipment automatically suspends inspection and maintenance task generation.</li><li><strong>Human-in-the-loop Agent writes</strong>: External MCP tools and AI cockpit actions that mutate domain state (creating repair orders, dispatching, creating maintenance plans) do not write domain tables directly. They create an <strong>Agent proposal</strong> (<code>AgentProposal</code>) backed by <strong>Evidence</strong>, which executes through the real domain service (<code>internal/repairflow</code>, etc.) only after an authorized user confirms within their <strong>Scope</strong>.</li></ol>
+<p><strong>Status</strong>: accepted</p>
+<p><strong>Considered options</strong></p>
+<ul><li><strong>Single <code>status</code> column on <code>Equipment</code></strong>: rejected because mixing asset retirement/storage with transient repair/fault states causes scheduling bugs (e.g., generating daily inspections for mothballed equipment) and loses operational history on state transitions.</li><li><strong>Direct Agent writes with RBAC-only checks</strong>: rejected because LLM tool calls can misinterpret intent or hallucinate parameters; separating proposal creation from human confirmation preserves a clear audit trail and prevents workflow bypasses.</li></ul>
+<p><strong>Consequences</strong></p>
+<ul><li>Existing <code>Equipment.Status</code> continues to represent operational status while <code>LifecyclePhase</code> is added with safe defaults (<code>in_service</code> for existing rows).</li><li>Write-capable Agent tools in <code>internal/agent/service/tools_dispatch.go</code> must stop mutating <code>RepairOrder</code> directly via GORM and instead route through <code>AgentProposal</code> or validated domain service entry points.</li></ul>
+  </main>
+</div>
+<footer class="footer">
+  <span>EAM-Agent 在线手册 · 由 GitHub Actions 从主仓 docs/ 自动构建部署</span>
+  <span><a href="https://github.com/Feng-H/EAM-Agent/blob/main/docs/adr/0002-equipment-lifecycle-and-agent-proposals.md" target="_blank" rel="noopener">在 GitHub 查看原文</a> · <a href="#">回到顶部 ↑</a></span>
+</footer>
+</body>
+</html>
